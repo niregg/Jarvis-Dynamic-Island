@@ -1,0 +1,14 @@
+{
+  "id": "deep-work-starter",
+  "name": "Deep Work 25m Sprint",
+  "version": "1.0.0",
+  "description": "Mulai sprint fokus 25 menit + Mode Skripsi dalam 1 klik.",
+  "widget_type": "static_action",
+  "default_enabled": true,
+  "action": {
+    "type": "start_timer_macro",
+    "timer_sec": 1500,
+    "macro_id": "macro_skripsi",
+    "label": "Mulai Sprint 25m"
+  }
+}

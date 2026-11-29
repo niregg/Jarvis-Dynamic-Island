@@ -1,0 +1,16 @@
+{
+  "id": "world-clock",
+  "name": "World Clock Strip",
+  "version": "1.0.0",
+  "description": "Jam zona waktu lintas wilayah secara real-time.",
+  "widget_type": "world_clock",
+  "default_enabled": true,
+  "config": {
+    "zones": [
+      {"label": "WIB", "offset_h": 7},
+      {"label": "WITA", "offset_h": 8},
+      {"label": "JST", "offset_h": 9},
+      {"label": "UTC", "offset_h": 0}
+    ]
+  }
+}

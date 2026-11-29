@@ -1,0 +1,638 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <title>Cyber Island</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div id="notch-shell" data-state="bar">
+    <!-- Resting Top Line Handle (128x6 visible bar inside ergonomic 164x18 grab strip flush at y=0) -->
+    <div id="handle-bar" title="Klik atau tarik ke bawah untuk membuka Cyber Island">
+      <div class="handle-pill">
+        <span id="handle-privacy-mic" class="privacy-dot mic hidden" title="Mikrofon aktif"></span>
+        <span id="handle-privacy-cam" class="privacy-dot cam hidden" title="Kamera aktif"></span>
+        <span id="handle-glow"></span>
+        <span id="handle-ambient" class="handle-ambient hidden"></span>
+        <span id="handle-shield-dot" class="shield-dot hidden" title="Mode Presentasi aktif"></span>
+        <span id="handle-ambient-progress" class="handle-ambient-progress hidden"></span>
+      </div>
+    </div>
+
+    <!-- Brief Auto-Peek Strip (only on track change / timer finish) -->
+    <div id="peek-view">
+      <div class="peek-media">
+        <img id="peek-cover" class="hidden" alt="">
+        <div id="peek-icon" class="peek-icon">
+          <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M9 18V5l12-2v13"></path>
+            <circle cx="6" cy="18" r="3"></circle>
+            <circle cx="18" cy="16" r="3"></circle>
+          </svg>
+        </div>
+      </div>
+      <div class="peek-text">
+        <div id="peek-title" class="peek-title">Track Title</div>
+        <div id="peek-sub" class="peek-sub">Artist</div>
+      </div>
+      <div class="peek-eq">
+        <span></span><span></span><span></span>
+      </div>
+    </div>
+
+    <!-- Compact Mini Lyric Pill (when closed with synced lyrics playing) -->
+    <div id="mini-lyric-bar" title="Klik untuk membuka tab Music">
+      <div class="mini-eq" id="mini-eq">
+        <span></span><span></span><span></span>
+      </div>
+      <div id="mini-lyric-text" class="mini-lyric-text">Menunggu lirik...</div>
+      <button id="mini-play-btn" class="mini-play-btn" title="Play / Pause">
+        <svg id="mini-icon-play" viewBox="0 0 24 24" width="11" height="11" fill="currentColor"><path d="M8 5v14l11-7z"/></svg>
+        <svg id="mini-icon-pause" class="hidden" viewBox="0 0 24 24" width="11" height="11" fill="currentColor"><path d="M6 19h4V5H6v14zm8-14v14h4V5h-4z"/></svg>
+      </button>
+    </div>
+
+    <!-- Expanded Flush-Top Bento Notch -->
+    <div id="open-view">
+      <div id="ambient-tint"></div>
+
+      <div class="bento-body">
+        <!-- Left Column: Mini Cyber Habitat (Pet LIVES INSIDE the notch) -->
+        <aside class="habitat-card">
+          <div class="habitat-head">
+            <span class="habitat-brand">JARVIS PET</span>
+            <div class="habitat-head-actions">
+              <button id="btn-pet-wardrobe" class="wardrobe-btn" title="Skin &amp; Aksesori Pet">
+                <svg viewBox="0 0 24 24" width="11" height="11" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3l2.2 5.4L20 10.6l-4.2 3.8 1.2 5.6L12 17l-5 3 1.2-5.6L4 10.6l5.8-2.2z"/></svg>
+              </button>
+              <span id="pet-mood" class="mood-pill">Chilling</span>
+            </div>
+          </div>
+          <div class="pet-stage" id="pet-stage" title="Elus kepala atau klik untuk interaksi">
+            <canvas id="pet-canvas"></canvas>
+          </div>
+          <div class="pet-xp-row">
+            <span class="pet-lvl-badge" id="pet-level-badge">Lv.1</span>
+            <div class="pet-xp-track"><div class="pet-xp-fill" id="pet-xp-fill"></div></div>
+          </div>
+          <div id="pet-wardrobe" class="wardrobe-panel hidden">
+            <div class="wardrobe-row">
+              <button class="skin-dot active" data-skin="cyber" title="Cyber Cyan"></button>
+              <button class="skin-dot" data-skin="sakura" title="Sakura Pink"></button>
+              <button class="skin-dot" data-skin="emerald" title="Emerald Mint"></button>
+              <button class="skin-dot" data-skin="solar" title="Solar Gold"></button>
+            </div>
+            <div class="wardrobe-row acc-row">
+              <button class="acc-pill active" data-acc="none">Polos</button>
+              <button class="acc-pill" data-acc="visor_glasses">Kacamata</button>
+              <button class="acc-pill locked" data-acc="beanie">Beanie</button>
+              <button class="acc-pill locked" data-acc="crown">Mahkota</button>
+              <button class="acc-pill locked" data-acc="halo">Halo</button>
+            </div>
+          </div>
+          <div id="pet-caption" class="pet-caption">Menunggu perintahmu.</div>
+          <div class="vitals-strip">
+            <div class="vital-chip">
+              <span class="v-lbl">CPU</span>
+              <span class="v-val" id="vital-cpu">0%</span>
+            </div>
+            <div class="vital-chip">
+              <span class="v-lbl">GPU</span>
+              <span class="v-val" id="vital-gpu">--</span>
+            </div>
+            <div class="vital-chip">
+              <span class="v-lbl">NET</span>
+              <span class="v-val" id="vital-net">0K</span>
+            </div>
+          </div>
+        </aside>
+
+        <!-- Right Column: Segmented Tabs + 6 Panels -->
+        <main class="main-column">
+          <header class="notch-nav">
+            <div class="seg-tabs" role="tablist">
+              <button class="seg-btn active" data-tab="tab-music" title="Music & Lyrics">
+                <svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg>
+                <span>Music</span>
+              </button>
+              <button class="seg-btn" data-tab="tab-sys" title="System & Audio Mixer">
+                <svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>
+                <span>Sys</span>
+              </button>
+              <button class="seg-btn" data-tab="tab-apps" title="Recent Apps">
+                <svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg>
+                <span>Apps</span>
+              </button>
+              <button class="seg-btn" data-tab="tab-clip" title="Clipboard Vault">
+                <svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2"><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/><rect x="8" y="2" width="8" height="4" rx="1"/></svg>
+                <span>Clip</span>
+              </button>
+              <button class="seg-btn" data-tab="tab-shelf" title="File Shelf">
+                <svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/></svg>
+                <span>Shelf</span>
+              </button>
+              <button class="seg-btn" data-tab="tab-tasks" title="To-Do & Preset Timer">
+                <svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>
+                <span>Tasks</span>
+              </button>
+              <button class="seg-btn" data-tab="tab-ai" title="Jarvis AI">
+                <svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2l2.4 7.4H22l-6.2 4.5 2.4 7.4L12 16.8l-6.2 4.5 2.4-7.4L2 9.4h7.6z"/></svg>
+                <span>AI</span>
+              </button>
+            </div>
+
+            <div class="nav-right">
+              <div id="header-timer" class="timer-pill hidden" title="Klik untuk membatalkan timer">
+                <span class="timer-dot"></span>
+                <span id="header-timer-text">00:00</span>
+              </div>
+              <button id="btn-omni" class="nav-icon-btn" title="Omni-Search &amp; Kalkulator (Alt+K)">
+                <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+              </button>
+              <button id="btn-pres-mode" class="nav-icon-btn" title="Mode Presentasi (Senyap)">
+                <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+              </button>
+              <button id="btn-settings" class="nav-icon-btn" title="Pengaturan Cyber Island">
+                <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.6.85 1 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+              </button>
+              <button id="collapse-btn" class="close-btn" title="Tutup (Esc)">
+                <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.2"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+              </button>
+            </div>
+          </header>
+
+          <!-- Fase 6: Contextual App-Aware HUD -->
+          <div id="context-hud-bar" class="context-hud-bar hidden">
+            <span id="context-hud-badge" class="context-hud-badge">Mode</span>
+            <span id="context-hud-detail" class="context-hud-detail"></span>
+            <div id="context-hud-actions" class="context-hud-actions"></div>
+          </div>
+
+          <!-- Panel 1: Music & Synced Lyrics -->
+          <section class="tab-panel active" id="tab-music">
+            <div class="music-row">
+              <div class="cover-wrap">
+                <div id="cover-glow" class="cover-glow"></div>
+                <div class="cover-box">
+                  <img id="expanded-cover" class="hidden" crossorigin="anonymous" alt="Album Cover">
+                  <div id="expanded-cover-fallback" class="cover-fallback">
+                    <svg viewBox="0 0 24 24" width="32" height="32" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg>
+                  </div>
+                </div>
+                <div id="music-eq-strip" class="music-eq-strip" aria-hidden="true"></div>
+              </div>
+              <div class="music-meta">
+                <div class="music-title" id="expanded-title">Tidak ada lagu aktif</div>
+                <div class="music-artist" id="expanded-artist">Putar musik di Spotify atau browser</div>
+
+                <div class="seek-row">
+                  <span class="time-label" id="music-pos">0:00</span>
+                  <div class="seek-track" id="music-seek-track" title="Klik untuk lompat ke posisi lagu">
+                    <div class="seek-fill" id="music-progress-fill"></div>
+                    <span class="seek-thumb" id="music-seek-thumb"></span>
+                  </div>
+                  <span class="time-label" id="music-dur">0:00</span>
+                </div>
+
+                <div class="media-bar">
+                  <button class="ctrl-btn" id="btn-prev" title="Sebelumnya">
+                    <svg viewBox="0 0 24 24" width="13" height="13" fill="currentColor"><path d="M6 6h2v12H6zm3.5 6l8.5 6V6z"/></svg>
+                  </button>
+                  <button class="ctrl-btn primary" id="btn-play-pause" title="Play / Pause">
+                    <svg id="icon-play" viewBox="0 0 24 24" width="14" height="14" fill="currentColor"><path d="M8 5v14l11-7z"/></svg>
+                    <svg id="icon-pause" class="hidden" viewBox="0 0 24 24" width="14" height="14" fill="currentColor"><path d="M6 19h4V5H6v14zm8-14v14h4V5h-4z"/></svg>
+                  </button>
+                  <button class="ctrl-btn" id="btn-next" title="Berikutnya">
+                    <svg viewBox="0 0 24 24" width="13" height="13" fill="currentColor"><path d="M6 18l8.5-6L6 6v12zM16 6v12h2V6h-2z"/></svg>
+                  </button>
+                  <button class="mini-btn active" id="btn-mini-lyric" title="Tampilkan Mini Lirik saat notch ditutup">Mini Lirik</button>
+                  <span class="sync-tag" id="lyrics-sync-badge">Lyrics</span>
+                </div>
+              </div>
+            </div>
+
+            <div class="music-tools-row">
+              <select id="media-session-select" class="setting-select hidden" title="Pilih aplikasi media aktif"></select>
+              <div class="offset-ctrl">
+                <button class="mini-btn" id="btn-offset-minus" title="Lirik lebih cepat -0.5d">-0.5s</button>
+                <span id="lyric-offset-val" class="time-label">0.0s</span>
+                <button class="mini-btn" id="btn-offset-plus" title="Lirik lebih lambat +0.5d">+0.5s</button>
+              </div>
+              <button class="mini-btn" id="btn-media-kind" title="Ganti mode deteksi Music / Video">Mode: Auto</button>
+            </div>
+
+            <div class="lyrics-box">
+              <div class="lyric-line dim" id="lyric-prev"></div>
+              <div class="lyric-line active" id="lyric-curr">Menunggu lirik...</div>
+              <div class="lyric-romaji hidden" id="lyric-romaji"></div>
+              <div class="lyric-line dim" id="lyric-next"></div>
+            </div>
+          </section>
+
+          <!-- Panel 2: System, Sparklines & Volume -->
+          <section class="tab-panel" id="tab-sys">
+            <div class="sys-subtabs" id="sys-subtabs">
+              <button class="sys-subtab active" data-sys-sub="sys-sub-monitor">Monitor &amp; Audio</button>
+              <button class="sys-subtab" data-sys-sub="sys-sub-hw">Hardware &amp; Disk</button>
+              <button class="sys-subtab" data-sys-sub="sys-sub-auto">2FA &amp; Otomasi</button>
+              <button class="sys-subtab" data-sys-sub="sys-sub-plugins">Plugins</button>
+            </div>
+
+            <div class="sys-subview active" id="sys-sub-monitor">
+              <div class="sys-grid">
+                <div class="bento-card">
+                  <div class="card-head">
+                    <span class="c-lbl">CPU Load</span>
+                    <span class="c-val" id="metric-cpu">0%</span>
+                  </div>
+                  <canvas id="spark-cpu" class="sparkline-canvas"></canvas>
+                </div>
+                <div class="bento-card">
+                  <div class="card-head">
+                    <span class="c-lbl">Network</span>
+                    <span class="c-val" id="metric-net">0K / 0K</span>
+                  </div>
+                  <canvas id="spark-net" class="sparkline-canvas"></canvas>
+                </div>
+                <div class="bento-card">
+                  <div class="card-head">
+                    <span class="c-lbl">RAM</span>
+                    <span class="c-val" id="metric-ram">0 / 0 GB</span>
+                  </div>
+                  <div class="meter-track"><div class="meter-fill cyan" id="bar-ram"></div></div>
+                </div>
+                <div class="bento-card">
+                  <div class="card-head">
+                    <span class="c-lbl" id="gpu-label">RTX 3050</span>
+                    <span class="c-val" id="metric-gpu">0°C</span>
+                  </div>
+                  <div class="meter-track"><div class="meter-fill amber" id="bar-gpu"></div></div>
+                </div>
+              </div>
+
+              <div class="volume-strip">
+                <button id="btn-mute" class="mini-btn icon-only" title="Mute / Unmute">
+                  <svg id="vol-icon-on" viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/></svg>
+                  <svg id="vol-icon-off" class="hidden" viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><line x1="23" y1="9" x2="17" y2="15"/><line x1="17" y1="9" x2="23" y2="15"/></svg>
+                </button>
+                <input id="volume-slider" type="range" min="0" max="100" value="50">
+                <span id="volume-label" class="time-label">50%</span>
+                <span class="net-total" id="metric-net-total">↓ 0 MB</span>
+              </div>
+              <div class="quick-actions-row">
+                <button class="mini-btn quick-sys-btn" data-sys-action="screenshot" title="Buka Snipping Tool">Snip</button>
+                <button class="mini-btn quick-sys-btn" data-sys-action="sound_settings" title="Pengaturan Suara Windows">Sound</button>
+                <button class="mini-btn quick-sys-btn" data-sys-action="display_settings" title="Pengaturan Layar Windows">Display</button>
+                <button class="mini-btn quick-sys-btn" data-sys-action="lock" title="Kunci Layar Windows">Lock PC</button>
+              </div>
+              <div class="mixer-section">
+                <div class="mixer-head">APP AUDIO MIXER</div>
+                <div id="app-mixer-list" class="mixer-list">
+                  <div class="empty-hint compact">Belum ada aplikasi memutar audio.</div>
+                </div>
+              </div>
+            </div>
+
+            <div class="sys-subview" id="sys-sub-hw">
+              <div class="sys-subcard">
+                <div class="mixer-head">KONTROL HARDWARE &amp; AUDIO OUTPUT</div>
+                <div class="sys-sub-row">
+                  <span>Kecerahan</span>
+                  <input id="bright-slider" type="range" min="10" max="100" value="80">
+                  <span id="bright-label" class="time-label">80%</span>
+                </div>
+                <div class="sys-sub-row">
+                  <span>Power Plan</span>
+                  <div class="pill-group">
+                    <button class="mini-btn" data-power-plan="quiet">Quiet</button>
+                    <button class="mini-btn" data-power-plan="balanced">Balanced</button>
+                    <button class="mini-btn" data-power-plan="performance">Perf</button>
+                  </div>
+                </div>
+                <div class="sys-sub-row">
+                  <span>Output</span>
+                  <select id="audio-device-select" class="setting-select" style="flex:1"></select>
+                </div>
+                <div class="sys-sub-row">
+                  <span>Profil Audio</span>
+                  <div class="pill-group">
+                    <button class="mini-btn" data-audio-profile="flat">Flat</button>
+                    <button class="mini-btn" data-audio-profile="vocal">Vocal</button>
+                    <button class="mini-btn" data-audio-profile="bass">Bass</button>
+                    <button class="mini-btn" id="btn-mic-gate" title="Mic Noise Gate">Mic Gate</button>
+                  </div>
+                </div>
+              </div>
+
+              <div class="sys-subcard">
+                <div class="sys-sub-row" style="justify-content:space-between">
+                  <span class="mixer-head" style="margin:0">DISK GUARDIAN &amp; USB</span>
+                  <button id="btn-clean-temp" class="mini-btn">Bersihkan %TEMP%</button>
+                </div>
+                <div id="disks-strip" class="mixer-list"></div>
+                <div id="usb-strip" class="mixer-list"></div>
+              </div>
+
+              <div class="sys-subcard">
+                <div class="sys-sub-row" style="justify-content:space-between">
+                  <span class="mixer-head" style="margin:0">TOP CULPRITS &amp; STARTUP</span>
+                  <button id="btn-load-startup" class="mini-btn">Startup</button>
+                </div>
+                <div id="culprits-list" class="mixer-list"></div>
+                <div id="startup-list" class="mixer-list hidden"></div>
+              </div>
+            </div>
+
+            <div class="sys-subview" id="sys-sub-auto">
+              <div class="sys-subcard">
+                <div class="mixer-head">2FA TOTP VAULT (DPAPI TERENKRIPSI)</div>
+                <div id="totp-list" class="mixer-list"></div>
+                <div class="totp-add-row">
+                  <input id="totp-label" type="text" placeholder="Label (mis. GitHub)" maxlength="32">
+                  <input id="totp-secret" type="password" placeholder="Base32 Secret">
+                  <button id="btn-add-totp" class="mini-btn active">+</button>
+                </div>
+              </div>
+
+              <div class="sys-subcard">
+                <div class="sys-sub-row" style="justify-content:space-between">
+                  <span class="mixer-head" style="margin:0">MACROS &amp; OTOMASI</span>
+                  <button id="btn-add-rule-toggle" class="mini-btn">+ Aturan</button>
+                </div>
+                <div id="macros-strip" class="pill-group" style="margin-left:0;flex-wrap:wrap"></div>
+                <div id="auto-rule-form" class="rule-grid-form hidden">
+                  <input id="rule-name-input" type="text" placeholder="Nama aturan" maxlength="40">
+                  <select id="rule-trigger-select" class="setting-select">
+                    <option value="app_launch">App Aktif</option>
+                    <option value="battery_below">Baterai &lt;=</option>
+                    <option value="wifi_ssid">Wi-Fi SSID</option>
+                  </select>
+                  <input id="rule-tval-input" type="text" placeholder="Nilai pemicu (mis. code)">
+                  <select id="rule-action-select" class="setting-select">
+                    <option value="power_plan">Power Plan</option>
+                    <option value="notify">Notifikasi</option>
+                  </select>
+                  <input id="rule-aval-input" type="text" placeholder="Aksi (quiet / pesan)">
+                  <button id="btn-save-rule" class="mini-btn active">Simpan Aturan</button>
+                </div>
+                <div id="automations-list" class="mixer-list"></div>
+              </div>
+            </div>
+
+            <div class="sys-subview" id="sys-sub-plugins">
+              <div class="sys-subcard">
+                <div class="sys-sub-row" style="justify-content:space-between">
+                  <span class="mixer-head" style="margin:0">MODULAR PLUGINS (plugins/)</span>
+                  <button id="btn-reload-plugins" class="mini-btn">Reload</button>
+                </div>
+                <div id="plugins-list" class="mixer-list"></div>
+              </div>
+            </div>
+          </section>
+
+          <!-- Panel 3: Win32 Recent Apps & Spatial Orchestrator -->
+          <section class="tab-panel" id="tab-apps">
+            <div class="sys-subcard" style="margin-top:0;margin-bottom:7px">
+              <div class="totp-add-row">
+                <input id="layout-name-input" type="text" placeholder="Nama layout workspace (mis. Skripsi)" maxlength="32">
+                <button id="btn-save-layout" class="mini-btn active">Simpan Layout</button>
+              </div>
+              <div id="layouts-strip" class="pill-group" style="margin-left:0;flex-wrap:wrap"></div>
+            </div>
+            <div class="list-stack" id="apps-list">
+              <div class="empty-hint">Memindai jendela aktif...</div>
+            </div>
+          </section>
+
+          <!-- Panel 4: Clipboard Vault -->
+          <section class="tab-panel" id="tab-clip">
+            <div class="list-stack" id="clipboard-list">
+              <div class="empty-hint">Belum ada riwayat copy teks.</div>
+            </div>
+          </section>
+
+          <!-- Panel 5: File Drop Shelf & Smart DropZone & LAN Bridge -->
+          <section class="tab-panel" id="tab-shelf">
+            <div id="shelf-dropzone" class="dropzone">
+              Seret file ke tepi atas atau area ini untuk Shelf &amp; Smart Actions
+            </div>
+            <div id="dropzone-actions-bar" class="sys-subcard hidden">
+              <div class="sys-sub-row" style="justify-content:space-between">
+                <span id="dropzone-target-name" class="mixer-head" style="margin:0">SMART ACTIONS</span>
+                <button id="btn-close-dropzone" class="mini-btn">×</button>
+              </div>
+              <div id="dropzone-action-btns" class="pill-group" style="margin-left:0;flex-wrap:wrap"></div>
+              <div id="dropzone-result" class="row-sub hidden"></div>
+            </div>
+            <div class="totp-add-row" style="margin-top:6px;margin-bottom:6px">
+              <input id="qr-text-input" type="text" placeholder="Teks / URL -> QR Code instan...">
+              <button id="btn-make-qr" class="mini-btn active">QR</button>
+            </div>
+            <div class="list-stack" id="shelf-list">
+              <div class="empty-hint">Shelf kosong.</div>
+            </div>
+            <div class="sys-subcard">
+              <div class="mixer-head" style="margin:0">DOKUMEN LOKAL RAG (SQLITE FTS5)</div>
+              <div id="rag-docs-strip" class="rag-strip">
+                <div class="empty-hint compact">Klik tombol RAG di file PDF/MD/TXT untuk indeks.</div>
+              </div>
+            </div>
+            <div class="sys-subcard">
+              <div class="sys-sub-row" style="justify-content:space-between">
+                <span class="mixer-head" style="margin:0">CROSS-DEVICE LAN BRIDGE</span>
+                <div class="pill-group">
+                  <button id="btn-bridge-qr" class="mini-btn active">QR HP</button>
+                  <button id="btn-bridge-copy" class="mini-btn">Copy URL</button>
+                  <button id="btn-bridge-rotate" class="mini-btn">Reset Token</button>
+                </div>
+              </div>
+              <div id="bridge-url-label" class="row-sub">Menyiapkan jembatan LAN...</div>
+              <img id="bridge-qr-img" class="qr-preview-img hidden" alt="QR Bridge">
+            </div>
+          </section>
+
+          <!-- Panel 6: Quick To-Do, Focus Analytics & Countdowns -->
+          <section class="tab-panel" id="tab-tasks">
+            <div class="preset-timer-bar">
+              <span class="preset-lbl">Timer:</span>
+              <button class="chip-btn preset-timer-btn" data-timer-sec="300">5m</button>
+              <button class="chip-btn preset-timer-btn" data-timer-sec="900">15m</button>
+              <button class="chip-btn preset-timer-btn" data-timer-sec="1500">25m</button>
+              <button class="chip-btn preset-timer-btn" data-timer-sec="2700">45m</button>
+              <button class="mini-btn hidden" id="btn-stop-timer" title="Hentikan timer aktif">Stop</button>
+            </div>
+            <div class="todo-composer">
+              <input type="text" id="todo-input" placeholder="Tambah tugas baru (bisa juga lewat Jarvis)..." maxlength="140">
+              <button id="todo-add-btn" class="mini-btn active" title="Tambah Tugas">+</button>
+            </div>
+            <div class="list-stack" id="todo-list">
+              <div class="empty-hint">Belum ada tugas hari ini.</div>
+            </div>
+            <div class="sys-subcard">
+              <div class="sys-sub-row" style="justify-content:space-between">
+                <span class="mixer-head" style="margin:0">FOCUS ANALYTICS &amp; 20-20-20</span>
+                <div class="pill-group">
+                  <span id="focus-score-badge" class="sync-tag">Skor: 100</span>
+                  <button id="btn-focus-break-ack" class="mini-btn">Istirahat OK</button>
+                </div>
+              </div>
+              <div id="focus-apps-list" class="mixer-list"></div>
+            </div>
+            <div class="sys-subcard">
+              <div class="mixer-head" style="margin:0">COUNTDOWN JADWAL / DEADLINE</div>
+              <div class="totp-add-row">
+                <input id="cd-title-input" type="text" placeholder="Judul (mis. Sidang)" maxlength="40">
+                <input id="cd-date-input" type="datetime-local">
+                <button id="btn-add-cd" class="mini-btn active">+</button>
+              </div>
+              <div id="countdowns-list" class="mixer-list"></div>
+            </div>
+          </section>
+
+          <!-- Panel 7: Jarvis Pro & Voice -->
+          <section class="tab-panel" id="tab-ai">
+            <div class="ai-bar">
+              <div class="quick-chips">
+                <select id="ai-persona-select" class="persona-select" title="Persona Jarvis">
+                  <option value="casual">Santai</option>
+                  <option value="code_reviewer">Code Review</option>
+                  <option value="academic">Akademik</option>
+                  <option value="translator">Translator</option>
+                  <option value="brainstorm">Brainstorm</option>
+                </select>
+                <button class="chip-btn" id="btn-vision-ocr" title="Baca teks layar dengan OCR">Lihat Layar</button>
+                <button class="chip-btn" id="btn-ai-briefing" title="Morning Briefing / Evening Recap">Briefing</button>
+                <button class="chip-btn" id="btn-show-mem">Memori (<span id="mem-count">0</span>)</button>
+              </div>
+              <div class="voice-meta">
+                <span id="ollama-badge" class="ollama-badge offline" title="Status Ollama Lokal">Offline</span>
+                <div id="tts-wave" class="tts-wave hidden">
+                  <span></span><span></span><span></span><span></span>
+                </div>
+                <button id="btn-tts-toggle" class="mini-btn active" title="Auto-suara balasan">TTS ON</button>
+              </div>
+            </div>
+
+            <div class="ai-log chat-thread" id="ai-response">
+              <div class="chat-msg assistant">
+                <div class="chat-body">Halo! Tarik atau klik garis atas kapan saja. Shortcut: Alt+Space (Chat) • Alt+K (Omni-Search) • Alt+Shift+Space (Suara).</div>
+              </div>
+            </div>
+            <div id="ai-quick-prompts" class="ai-quick-prompts">
+              <button class="chip-btn" data-quick-prompt="Ringkas isi clipboard terbaru saya">Ringkas Clipboard</button>
+              <button class="chip-btn" data-quick-prompt="Berikan briefing singkat kondisi sistem dan tugas hari ini">Briefing Sistem</button>
+              <button class="chip-btn" data-quick-prompt="Cek teks layar dan bantu selesaikan error atau pertanyaannya">Analisis Layar</button>
+            </div>
+
+            <div class="ai-composer">
+              <button id="ai-mic-btn" class="mic-btn" title="Push-to-Talk Voice">
+                <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" y1="19" x2="12" y2="23"/><line x1="8" y1="23" x2="16" y2="23"/></svg>
+              </button>
+              <input type="text" id="ai-input" placeholder="Tanya Jarvis atau beri perintah...">
+              <button id="ai-send-btn" class="send-btn">
+                <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.2"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg>
+              </button>
+            </div>
+          </section>
+        </main>
+      </div>
+
+      <!-- Settings Drawer Overlay -->
+      <div id="settings-drawer" class="settings-drawer hidden">
+        <div class="settings-head">
+          <span id="settings-title-text">Pengaturan Cyber Island</span>
+          <button id="btn-close-settings" class="close-btn" title="Tutup Pengaturan">×</button>
+        </div>
+        <div class="settings-grid">
+          <label class="setting-item">
+            <span id="lbl-set-lang">Bahasa UI</span>
+            <select id="set-lang" class="setting-select">
+              <option value="id">Indonesia (ID)</option>
+              <option value="en">English (EN)</option>
+              <option value="jp">日本語 (JP)</option>
+            </select>
+          </label>
+          <label class="setting-item">
+            <span id="lbl-set-monitor">Monitor</span>
+            <select id="set-monitor" class="setting-select"></select>
+          </label>
+          <label class="setting-item">
+            <span id="lbl-set-ambient">Info Pill Saat Idle</span>
+            <select id="set-ambient" class="setting-select">
+              <option value="clock">Jam Digital</option>
+              <option value="weather">Jam + Cuaca</option>
+              <option value="off">Minimalis (Garis)</option>
+            </select>
+          </label>
+          <label class="setting-item inline">
+            <span id="lbl-set-autohide">Auto-Hide Fullscreen</span>
+            <input id="set-autohide" type="checkbox" checked>
+          </label>
+          <label class="setting-item inline">
+            <span id="lbl-set-pres">Mode Presentasi</span>
+            <input id="set-pres" type="checkbox">
+          </label>
+          <label class="setting-item">
+            <span>Suara TTS</span>
+            <select id="set-tts-engine" class="setting-select">
+              <option value="edge">Natural (Edge-TTS)</option>
+              <option value="pyttsx3">Offline (SAPI5)</option>
+            </select>
+          </label>
+          <label class="setting-item inline">
+            <span>Follow-Up Suara</span>
+            <input id="set-followup" type="checkbox">
+          </label>
+          <label class="setting-item inline">
+            <span>Wake Word Mic</span>
+            <input id="set-wakeword" type="checkbox">
+          </label>
+          <label class="setting-item inline">
+            <span>Desktop Roaming Pet</span>
+            <input id="set-roaming" type="checkbox">
+          </label>
+          <label class="setting-item">
+            <span>Kota Cuaca</span>
+            <input id="set-weather-city" type="text" class="setting-select" placeholder="Jakarta" maxlength="40">
+          </label>
+        </div>
+        <div class="settings-foot">
+          <span id="set-diag-stats">Self: -- MB • Up 0s</span>
+          <button id="btn-export-diag" class="mini-btn active">Ekspor Diagnostik</button>
+        </div>
+      </div>
+
+      <!-- Fase 5: Omni-Search Command Palette Overlay -->
+      <div id="omni-palette" class="settings-drawer hidden">
+        <div class="settings-head">
+          <span>Omni-Search • Kalkulator • Konverter • File (Alt+K)</span>
+          <div class="pill-group">
+            <button id="btn-eyedropper" class="mini-btn active" title="Ambil warna piksel kursor">Pipet Warna</button>
+            <button id="btn-close-omni" class="close-btn" title="Tutup Omni-Search">×</button>
+          </div>
+        </div>
+        <div class="totp-add-row">
+          <input id="omni-input" type="text" placeholder="Ketik hitungan (25*4), kurs (100 usd to idr), /uuid, :rocket, atau nama file...">
+          <span id="omni-color-chip" class="omni-color-chip hidden"></span>
+        </div>
+        <div id="omni-results" class="omni-results">
+          <div class="empty-hint compact">Coba ketik `sqrt(144)`, `50 usd to idr`, `/date`, atau cari file...</div>
+        </div>
+      </div>
+
+      <!-- Floating Micro-Toast -->
+      <div id="ui-toast" class="ui-toast hidden" role="status" aria-live="polite"></div>
+
+      <!-- Bottom Pull-Up Close Handle -->
+      <div id="close-handle" title="Klik atau geser ke atas untuk menutup">
+        <span></span>
+      </div>
+    </div>
+  </div>
+
+  <script src="i18n.js"></script>
+  <script src="mascot.js"></script>
+  <script src="sparkline.js"></script>
+  <script src="renderer.js"></script>
+</body>
+</html>

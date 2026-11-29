@@ -1,0 +1,12 @@
+{
+  "name": "cyber-island",
+  "version": "1.0.0",
+  "description": "Next-Gen Dynamic Island HUD with Reactive Pet Companion & Jarvis AI",
+  "main": "main.js",
+  "scripts": {
+    "start": "electron ."
+  },
+  "devDependencies": {
+    "electron": "^45.5.0"
+  }
+}

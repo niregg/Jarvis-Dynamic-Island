@@ -1,0 +1,38 @@
+# Environments & Dependencies
+.venv/
+env/
+venv/
+node_modules/
+dist/
+out/
+build/
+
+# Python Cache & Bytecode
+__pycache__/
+*.py[cod]
+*$py.class
+*.pytest_cache/
+.pytest_cache/
+.coverage
+htmlcov/
+
+# Local Runtime Data & Secrets
+backend/data/*.db
+backend/data/*.db-shm
+backend/data/*.db-wal
+backend/data/bridge_token.txt
+backend/data/dropzone_out/
+*.log
+logs/
+
+# Operating System & IDE Artifacts
+.DS_Store
+Thumbs.db
+desktop.ini
+.idea/
+.vscode/
+*.swp
+*.swo
+
+# Windows Shortcuts with local machine paths
+*.lnk

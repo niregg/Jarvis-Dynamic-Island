@@ -1,0 +1,62 @@
+{
+  "rules": [
+    {
+      "id": "rule_low_bat_quiet",
+      "name": "Baterai < 20% -> Mode Quiet",
+      "enabled": true,
+      "trigger_type": "battery_below",
+      "trigger_value": "20",
+      "action_type": "power_plan",
+      "action_value": "quiet",
+      "cooldown_sec": 300
+    },
+    {
+      "id": "rule_blender_perf",
+      "name": "Blender Aktif -> Mode Performa",
+      "enabled": false,
+      "trigger_type": "app_launch",
+      "trigger_value": "blender",
+      "action_type": "power_plan",
+      "action_value": "performance",
+      "cooldown_sec": 180
+    }
+  ],
+  "macros": [
+    {
+      "id": "macro_skripsi",
+      "name": "Mode Skripsi",
+      "steps": [
+        {
+          "type": "power_plan",
+          "value": "quiet"
+        },
+        {
+          "type": "presentation_mode",
+          "value": true
+        },
+        {
+          "type": "notify",
+          "value": "Mode Skripsi aktif: Power Quiet + Notifikasi Senyap."
+        }
+      ]
+    },
+    {
+      "id": "macro_gaming",
+      "name": "Mode Gaming",
+      "steps": [
+        {
+          "type": "power_plan",
+          "value": "performance"
+        },
+        {
+          "type": "presentation_mode",
+          "value": false
+        },
+        {
+          "type": "notify",
+          "value": "Mode Gaming aktif: High Performance."
+        }
+      ]
+    }
+  ]
+}

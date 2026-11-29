@@ -1,0 +1,20 @@
+{
+  "language": "id",
+  "monitor_index": 0,
+  "fullscreen_autohide": true,
+  "ambient_idle_mode": "clock",
+  "weather_city": "Jakarta",
+  "mini_lyric_enabled": true,
+  "presentation_mode": false,
+  "lyric_offset_sec": 0.0,
+  "media_kind_override": "auto",
+  "preferred_media_app": "",
+  "persona": "casual",
+  "audio_profile": "flat",
+  "mic_noise_gate": false,
+  "tts_engine": "edge",
+  "tts_followup": false,
+  "wake_word_enabled": false,
+  "roaming_enabled": false,
+  "wellbeing_20_20_20": true
+}

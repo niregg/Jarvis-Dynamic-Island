@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <title>Cyber Pet Roaming</title>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; user-select: none; }
+    html, body {
+      width: 116px;
+      height: 116px;
+      background: transparent;
+      overflow: hidden;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      -webkit-app-region: drag;
+    }
+    #roam-canvas {
+      width: 112px;
+      height: 112px;
+      cursor: pointer;
+    }
+  </style>
+</head>
+<body>
+  <canvas id="roam-canvas"></canvas>
+  <script src="mascot.js"></script>
+  <script>
+    const { ipcRenderer } = require('electron');
+    const canvas = document.getElementById('roam-canvas');
+    const pet = new window.VectorCyberPet(canvas);
+    pet.setPaused(false);
+
+    canvas.addEventListener('dblclick', () => {
+      pet.triggerHappy();
+      ipcRenderer.send('toggle-island');
+    });
+
+    canvas.addEventListener('contextmenu', (e) => {
+      e.preventDefault();
+      ipcRenderer.send('roaming-menu');
+    });
+
+    function connectRoamWS() {
+      const ws = new WebSocket('ws://127.0.0.1:8765/ws');
+      ws.onmessage = (ev) => {
+        try {
+          const data = JSON.parse(ev.data);
+          const m = data.media || {};
+          const prof = data.pet_profile || {};
+          if (prof.skin) pet.setSkin(prof.skin);
+          if (prof.accessory) pet.setAccessory(prof.accessory);
+          if (data.audio_fft && data.audio_fft.bands) pet.setSpectrum(data.audio_fft.bands);
+          if (m.active && m.is_playing) {
+            pet.setState(m.media_kind === 'video' ? 'watching' : (m.is_singing_line ? 'singing' : 'music'));
+          } else {
+            pet.setState('idle');
+          }
+          pet.setSingingData({
+            text: m.current_lyric || '',
+            progress: Number(m.lyric_progress) || 0,
+            durationSec: Math.max(1.2, (Number(m.lyric_end_sec) || 0) - (Number(m.lyric_start_sec) || 0)),
+            isSingingLine: Boolean(m.is_singing_line),
+            audioPeak: Number(data.audio_peak) || 0,
+          });
+        } catch {
+          // Ignore malformed WS tick
+        }
+      };
+      ws.onclose = () => setTimeout(connectRoamWS, 2000);
+    }
+    connectRoamWS();
+  </script>
+</body>
+</html>
