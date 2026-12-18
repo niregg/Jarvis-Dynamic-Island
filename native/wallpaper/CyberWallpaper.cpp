@@ -291,7 +291,7 @@ public:
         if (pathChanged) {
             m_currentPath = cfg.mediaPath;
             m_activeSlot = 0;
-            m_swapping = false;
+            m_preRolling = false;
             BSTR url = SysAllocString(cfg.mediaPath.c_str());
             if (url) {
                 for (int i = 0; i < 2; ++i) {
@@ -399,23 +399,24 @@ private:
             }
             case kWmConfigSync + 1: {
                 int slot = static_cast<int>(wp);
-                if (!m_isImage && !m_cfg.paused && slot == m_activeSlot && !m_swapping && m_mediaEngine[slot]) {
+                if (!m_isImage && !m_cfg.paused && slot == m_activeSlot && m_mediaEngine[slot]) {
                     double dur = m_mediaEngine[slot]->GetDuration();
                     double cur = m_mediaEngine[slot]->GetCurrentTime();
-                    if (dur > 0.5 && cur >= dur - 0.14) {
-                        m_swapping = true;
-                        int nextSlot = 1 - m_activeSlot;
+                    int nextSlot = 1 - m_activeSlot;
+                    if (dur > 0.8 && !m_preRolling && cur >= dur - 0.35) {
+                        m_preRolling = true;
                         if (m_mediaEngine[nextSlot]) {
                             m_mediaEngine[nextSlot]->SetCurrentTime(0.0);
                             m_mediaEngine[nextSlot]->Play();
                         }
+                    } else if (dur > 0.8 && m_preRolling && cur >= dur - 0.06) {
                         if (m_videoHwnd[nextSlot]) {
                             SetWindowPos(m_videoHwnd[nextSlot], HWND_TOP, 0, 0, 0, 0, SWP_NOMOVE | SWP_NOSIZE | SWP_NOACTIVATE);
                         }
                         m_mediaEngine[slot]->Pause();
                         m_mediaEngine[slot]->SetCurrentTime(0.0);
                         m_activeSlot = nextSlot;
-                        m_swapping = false;
+                        m_preRolling = false;
                     }
                 }
                 return 0;
@@ -555,7 +556,7 @@ private:
     ComPtr<IMFMediaEngineEx> m_mediaEngineEx[2];
     ComPtr<MediaEngineNotify> m_notify[2];
     int m_activeSlot = 0;
-    bool m_swapping = false;
+    bool m_preRolling = false;
 
     ComPtr<ID2D1Factory> m_d2dFactory;
     ComPtr<ID2D1HwndRenderTarget> m_d2dTarget;
