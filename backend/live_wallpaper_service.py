@@ -680,24 +680,28 @@ class LiveWallpaperService:
         self._last_reg_tuple = payload
         self._pulse_native_event(r"Local\CyberIslandWallpaperSync")
 
+    def _launch_native_process_unlocked(self) -> None:
+        if self._is_native_alive():
+            return
+        try:
+            subprocess.Popen(
+                [str(self.native_exe)],
+                cwd=str(self.native_exe.parent),
+                stdin=subprocess.DEVNULL,
+                stdout=subprocess.DEVNULL,
+                stderr=subprocess.DEVNULL,
+                creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0),
+            )
+        except OSError as exc:
+            logger.warning("Failed launching CyberWallpaper.exe: %s", exc)
+
     def _sync_native_unlocked(self) -> None:
         if not self.is_native_available():
             return
         paused, _ = self._should_pause_unlocked()
         self._write_native_registry_unlocked(paused)
         if self._state.get("enabled") and self._state.get("active_path"):
-            if not self._is_native_alive():
-                try:
-                    subprocess.Popen(
-                        [str(self.native_exe)],
-                        cwd=str(self.native_exe.parent),
-                        stdin=subprocess.DEVNULL,
-                        stdout=subprocess.DEVNULL,
-                        stderr=subprocess.DEVNULL,
-                        creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0),
-                    )
-                except OSError as exc:
-                    logger.warning("Failed launching CyberWallpaper.exe: %s", exc)
+            self._launch_native_process_unlocked()
             if not self._watcher_thread or not self._watcher_thread.is_alive():
                 self._stop_event.clear()
                 self._watcher_thread = threading.Thread(
@@ -710,12 +714,18 @@ class LiveWallpaperService:
             self._pulse_native_event(r"Local\CyberIslandWallpaperQuit")
 
     def _native_watcher_loop(self) -> None:
+        last_launch_ts = 0.0
         while not self._stop_event.is_set():
             with self._lock:
                 if not self._state.get("enabled") or not self.is_native_available():
                     break
                 paused, _ = self._should_pause_unlocked()
                 self._write_native_registry_unlocked(paused)
+                if self._state.get("active_path") and not self._is_native_alive():
+                    now = time.monotonic()
+                    if now - last_launch_ts >= 2.0:
+                        last_launch_ts = now
+                        self._launch_native_process_unlocked()
             self._stop_event.wait(0.6)
 
     def stop(self) -> None:
