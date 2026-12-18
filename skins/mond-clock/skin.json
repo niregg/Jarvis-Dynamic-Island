@@ -1,0 +1,19 @@
+{
+  "id": "mond-clock",
+  "name": "Mond Clock",
+  "description": "Jam & Hari futuristik di wallpaper (Aquatico / Quicksand / Anurati).",
+  "entry": "index.html",
+  "width": 460,
+  "height": 164,
+  "default_x": 48,
+  "default_y": 54,
+  "default_active": true,
+  "default_scale": 1.0,
+  "default_text_color": "#ffffff",
+  "default_accent_color": "#ffffff",
+  "default_clock_format": "24h",
+  "default_clock_font": "anurati",
+  "default_show_seconds": false,
+  "supports_clock_format": true,
+  "supports_colors": true
+}

@@ -33,6 +33,50 @@ _CRITICAL_PROCESSES = {
 }
 
 
+_HARD_STARTUP_NAMES = frozenset({
+    "securityhealth",
+    "windowsdefender",
+    "rtkauduservice",
+    "realtek hd audio universal service",
+    "syntpenh",
+    "etdctrl",
+    "igfxtray",
+    "nvbackend",
+    "intelgraphicssoftwarestartup",
+    "gcpstartupid",
+    "cyber island",
+    "cyber island.lnk",
+})
+
+_HARD_STARTUP_STEMS = frozenset({
+    "explorer",
+    "securityhealthsystray",
+    "securityhealthservice",
+    "msmpeng",
+    "rtkauduservice64",
+    "rtkngui64",
+    "ravbg64",
+    "wavesvc64",
+    "fmservice64",
+    "nvcontainer",
+    "igfxtray",
+    "igfxem",
+    "igfxsrvc",
+    "oneapp.igcc.winservice",
+    "amdrsserv",
+    "syntpenh",
+    "etdctrl",
+    "audiodg",
+})
+
+_RUN_SUBKEY = r"Software\Microsoft\Windows\CurrentVersion\Run"
+_RUN_WOW64_SUBKEY = r"Software\WOW6432Node\Microsoft\Windows\CurrentVersion\Run"
+_APPROVED_RUN_SUBKEY = r"Software\Microsoft\Windows\CurrentVersion\Explorer\StartupApproved\Run"
+_APPROVED_RUN32_SUBKEY = r"Software\Microsoft\Windows\CurrentVersion\Explorer\StartupApproved\Run32"
+_APPROVED_FOLDER_SUBKEY = r"Software\Microsoft\Windows\CurrentVersion\Explorer\StartupApproved\StartupFolder"
+_STORE_APP_DATA_SUBKEY = r"Software\Classes\Local Settings\Software\Microsoft\Windows\CurrentVersion\AppModel\SystemAppData"
+
+
 class HardwareOSService:
     """Monitors battery, mic/cam privacy, USB drives, disks, downloads, brightness, and power plans."""
 
@@ -45,6 +89,7 @@ class HardwareOSService:
         self._brightness_cache: tuple[float, dict[str, Any]] | None = None
         self._power_cache: tuple[float, dict[str, Any]] | None = None
         self._culprits_cache: tuple[float, list[dict[str, Any]]] | None = None
+        self._last_hw_poll_ts: float = 0.0
         self._started_at: float = time.monotonic()
         self._self_proc = psutil.Process(os.getpid())
         self._self_proc.cpu_percent(interval=None)
@@ -206,9 +251,48 @@ class HardwareOSService:
                 continue
         return {"ok": True, "removed": removed, "freed_mb": round(freed_bytes / (1024**2), 1)}
 
+    def get_recycle_bin_status(self) -> dict[str, Any]:
+        class _ShQueryRbInfo(ctypes.Structure):
+            _fields_ = [
+                ("cbSize", ctypes.c_ulong),
+                ("i64Size", ctypes.c_int64),
+                ("i64NumItems", ctypes.c_int64),
+            ]
+
+        info = _ShQueryRbInfo()
+        info.cbSize = ctypes.sizeof(_ShQueryRbInfo)
+        try:
+            hr = ctypes.windll.shell32.SHQueryRecycleBinW(None, ctypes.byref(info))
+            if hr != 0:
+                return {"ok": False, "items": 0, "size_mb": 0.0}
+            return {
+                "ok": True,
+                "items": max(0, int(info.i64NumItems)),
+                "size_mb": round(max(0, int(info.i64Size)) / (1024**2), 1),
+            }
+        except Exception:
+            return {"ok": False, "items": 0, "size_mb": 0.0}
+
+    def empty_recycle_bin(self) -> dict[str, Any]:
+        before = self.get_recycle_bin_status()
+        if before.get("items", 0) == 0:
+            return {"ok": True, "items": 0, "freed_mb": 0.0, "empty": True}
+        # SHERB_NOCONFIRMATION (1) | SHERB_NOPROGRESSUI (2) | SHERB_NOSOUND (4) = 7
+        try:
+            hr = ctypes.windll.shell32.SHEmptyRecycleBinW(None, None, 0x0007)
+            ok = hr in (0, -2147418113)
+            return {
+                "ok": ok,
+                "items": int(before.get("items", 0)),
+                "freed_mb": float(before.get("size_mb", 0.0)),
+                "empty": False,
+            }
+        except Exception as exc:
+            return {"ok": False, "error": str(exc)}
+
     def get_brightness(self) -> dict[str, Any]:
         now = time.monotonic()
-        if self._brightness_cache is not None and (now - self._brightness_cache[0]) < 8.0:
+        if self._brightness_cache is not None and (now - self._brightness_cache[0]) < 30.0:
             return self._brightness_cache[1]
         try:
             ps = "(Get-CimInstance -Namespace root/WMI -ClassName WmiMonitorBrightness -ErrorAction SilentlyContinue | Select-Object -First 1 -ExpandProperty CurrentBrightness)"
@@ -247,7 +331,7 @@ class HardwareOSService:
 
     def get_power_plans(self) -> dict[str, Any]:
         now = time.monotonic()
-        if self._power_cache is not None and (now - self._power_cache[0]) < 15.0:
+        if self._power_cache is not None and (now - self._power_cache[0]) < 45.0:
             return self._power_cache[1]
         plans: list[dict[str, Any]] = []
         active_guid = ""
@@ -399,7 +483,7 @@ class HardwareOSService:
 
     def get_top_culprits(self, limit: int = 3) -> list[dict[str, Any]]:
         now = time.monotonic()
-        if self._culprits_cache is not None and (now - self._culprits_cache[0]) < 8.0:
+        if self._culprits_cache is not None and (now - self._culprits_cache[0]) < 12.0:
             return self._culprits_cache[1][:limit]
         rows: list[dict[str, Any]] = []
         self_pid = os.getpid()
@@ -433,43 +517,265 @@ class HardwareOSService:
         except Exception as exc:
             return {"ok": False, "error": str(exc)}
 
+    @staticmethod
+    def _is_admin() -> bool:
+        try:
+            return bool(ctypes.windll.shell32.IsUserAnAdmin())
+        except Exception:
+            return False
+
+    @staticmethod
+    def _is_approved_enabled(raw_bytes: Any) -> bool:
+        if not isinstance(raw_bytes, (bytes, bytearray)) or not raw_bytes:
+            return True
+        return raw_bytes[0] in (2, 6)
+
+    @staticmethod
+    def _build_approved_bytes(enabled: bool) -> bytes:
+        buf = bytearray(12)
+        buf[0] = 2 if enabled else 3
+        if not enabled:
+            import struct
+            ft = int((time.time() + 11644473600.0) * 10_000_000)
+            struct.pack_into("<Q", buf, 4, ft)
+        return bytes(buf)
+
+    @staticmethod
+    def _extract_exe_path(command: str) -> str:
+        text = str(command or "").strip()
+        if not text:
+            return ""
+        if text.startswith('"'):
+            end = text.find('"', 1)
+            return os.path.expandvars(text[1:end]) if end > 1 else os.path.expandvars(text.strip('"'))
+        exe_idx = text.lower().find(".exe")
+        if exe_idx > 0:
+            return os.path.expandvars(text[: exe_idx + 4])
+        return os.path.expandvars(text.split()[0])
+
+    @staticmethod
+    def _is_locked_startup(name: str, exe_path: str) -> tuple[bool, str]:
+        if (name or "").strip().lower() in _HARD_STARTUP_NAMES:
+            return True, "Essential OS / Cyber Island"
+        norm = (exe_path or "").strip().lower()
+        if norm:
+            win_dir = os.environ.get("SystemRoot", r"C:\Windows").rstrip("\\/").lower()
+            if norm.startswith(win_dir) or "\\driverstore\\" in norm or "\\cyber-island\\" in norm:
+                return True, "Windows Core / Cyber Island"
+            if Path(norm).stem.lower() in _HARD_STARTUP_STEMS:
+                return True, "Essential Hardware Driver"
+        return False, "User / Third-party Startup"
+
     def get_startup_items(self) -> list[dict[str, Any]]:
         import winreg
 
+        is_admin = self._is_admin()
         items: list[dict[str, Any]] = []
-        for subkey, enabled in (
-            (r"Software\Microsoft\Windows\CurrentVersion\Run", True),
-            (r"Software\Microsoft\Windows\CurrentVersion\RunDisabled", False),
-        ):
+
+        def _read_run(root_hive: int, run_subkey: str, app_subkey: str, scope: str, label: str, req_admin: bool) -> None:
             try:
-                with winreg.OpenKey(winreg.HKEY_CURRENT_USER, subkey) as key:
-                    idx = 0
-                    while True:
-                        try:
-                            name, val, _ = winreg.EnumValue(key, idx)
-                            items.append({"name": str(name), "command": str(val)[:120], "enabled": enabled})
-                            idx += 1
-                        except OSError:
-                            break
+                with winreg.OpenKey(root_hive, run_subkey) as rkey:
+                    app_key = None
+                    try:
+                        app_key = winreg.OpenKey(root_hive, app_subkey)
+                    except OSError:
+                        app_key = None
+                    try:
+                        idx = 0
+                        while True:
+                            try:
+                                name, val, _ = winreg.EnumValue(rkey, idx)
+                                idx += 1
+                            except OSError:
+                                break
+                            cmd = str(val or "").strip()
+                            if not name or not cmd:
+                                continue
+                            raw_app = None
+                            if app_key is not None:
+                                try:
+                                    raw_app, _ = winreg.QueryValueEx(app_key, name)
+                                except OSError:
+                                    raw_app = None
+                            enabled = self._is_approved_enabled(raw_app)
+                            exe_path = self._extract_exe_path(cmd)
+                            locked, reason = self._is_locked_startup(str(name), exe_path)
+                            items.append({
+                                "name": str(name),
+                                "display_name": str(name),
+                                "command": cmd[:180],
+                                "scope": scope,
+                                "scope_label": label,
+                                "enabled": enabled,
+                                "is_system_locked": locked,
+                                "requires_admin": req_admin,
+                                "toggleable": (not locked) and ((not req_admin) or is_admin),
+                                "reason": reason,
+                            })
+                    finally:
+                        if app_key is not None:
+                            winreg.CloseKey(app_key)
             except OSError:
-                continue
-        items.sort(key=lambda it: it["name"].lower())
+                pass
+
+        _read_run(winreg.HKEY_CURRENT_USER, _RUN_SUBKEY, _APPROVED_RUN_SUBKEY, "hkcu_run", "HKCU", False)
+        _read_run(winreg.HKEY_LOCAL_MACHINE, _RUN_SUBKEY, _APPROVED_RUN_SUBKEY, "hklm_run", "HKLM", True)
+        _read_run(winreg.HKEY_LOCAL_MACHINE, _RUN_WOW64_SUBKEY, _APPROVED_RUN32_SUBKEY, "hklm32_run", "HKLM32", True)
+
+        # User Startup Folder
+        startup_folder = Path(os.environ.get("APPDATA", "")) / "Microsoft" / "Windows" / "Start Menu" / "Programs" / "Startup"
+        if startup_folder.is_dir():
+            app_key = None
+            try:
+                app_key = winreg.OpenKey(winreg.HKEY_CURRENT_USER, _APPROVED_FOLDER_SUBKEY)
+            except OSError:
+                pass
+            try:
+                for fpath in sorted(startup_folder.iterdir(), key=lambda p: p.name.lower()):
+                    if not fpath.is_file() or fpath.name.lower() == "desktop.ini":
+                        continue
+                    raw_app = None
+                    if app_key is not None:
+                        try:
+                            raw_app, _ = winreg.QueryValueEx(app_key, fpath.name)
+                        except OSError:
+                            pass
+                    enabled = self._is_approved_enabled(raw_app)
+                    locked, reason = self._is_locked_startup(fpath.name, str(fpath))
+                    items.append({
+                        "name": fpath.name,
+                        "display_name": fpath.stem,
+                        "command": str(fpath),
+                        "scope": "startup_folder",
+                        "scope_label": "Folder",
+                        "enabled": enabled,
+                        "is_system_locked": locked,
+                        "requires_admin": False,
+                        "toggleable": not locked,
+                        "reason": reason,
+                    })
+            finally:
+                if app_key is not None:
+                    winreg.CloseKey(app_key)
+
+        # Microsoft Store / UWP Startup Tasks
+        try:
+            with winreg.OpenKey(winreg.HKEY_CURRENT_USER, _STORE_APP_DATA_SUBKEY) as sroot:
+                p_idx = 0
+                while True:
+                    try:
+                        pfn = winreg.EnumKey(sroot, p_idx)
+                        p_idx += 1
+                    except OSError:
+                        break
+                    try:
+                        with winreg.OpenKey(sroot, pfn) as pkey:
+                            t_idx = 0
+                            while True:
+                                try:
+                                    tname = winreg.EnumKey(pkey, t_idx)
+                                    t_idx += 1
+                                except OSError:
+                                    break
+                                try:
+                                    with winreg.OpenKey(pkey, tname) as tkey:
+                                        state_val, _ = winreg.QueryValueEx(tkey, "State")
+                                        state_int = int(state_val)
+                                        if state_int not in (1, 2):
+                                            continue
+                                        short_pkg = pfn.split("_")[0]
+                                        disp = short_pkg.rsplit(".", 1)[-1] or short_pkg
+                                        locked, reason = self._is_locked_startup(tname, "")
+                                        sub_rel = f"{_STORE_APP_DATA_SUBKEY}\\{pfn}\\{tname}"
+                                        items.append({
+                                            "name": tname,
+                                            "display_name": disp,
+                                            "command": sub_rel,
+                                            "scope": "store_app",
+                                            "scope_label": "Store",
+                                            "enabled": state_int == 2,
+                                            "is_system_locked": locked,
+                                            "requires_admin": False,
+                                            "toggleable": not locked,
+                                            "reason": reason,
+                                        })
+                                except (OSError, ValueError, TypeError):
+                                    continue
+                    except OSError:
+                        continue
+        except OSError:
+            pass
+
+        items.sort(key=lambda it: (it["is_system_locked"], it["requires_admin"] and not is_admin, not it["enabled"], it["display_name"].lower()))
         return items
 
-    def toggle_startup_item(self, name: str, enabled: bool) -> dict[str, Any]:
+    def toggle_startup_item(
+        self,
+        name: str,
+        enabled: bool,
+        scope: str = "",
+        command: str = "",
+    ) -> dict[str, Any]:
         import winreg
 
-        src = r"Software\Microsoft\Windows\CurrentVersion\RunDisabled" if enabled else r"Software\Microsoft\Windows\CurrentVersion\Run"
-        dst = r"Software\Microsoft\Windows\CurrentVersion\Run" if enabled else r"Software\Microsoft\Windows\CurrentVersion\RunDisabled"
+        item_name = (name or "").strip()
+        if not item_name:
+            return {"ok": False, "error": "Nama startup kosong."}
+
+        target_scope = (scope or "").strip().lower()
+        target_cmd = (command or "").strip()
+        if not target_scope:
+            matched = next(
+                (i for i in self.get_startup_items() if i["name"].lower() == item_name.lower() or i["display_name"].lower() == item_name.lower()),
+                None,
+            )
+            if matched:
+                target_scope = matched["scope"]
+                target_cmd = matched["command"]
+                item_name = matched["name"]
+            else:
+                target_scope = "hkcu_run"
+
+        locked, reason = self._is_locked_startup(item_name, target_cmd)
+        if locked:
+            return {"ok": False, "error": f"{item_name} dilindungi ({reason})."}
+
         try:
-            with winreg.OpenKey(winreg.HKEY_CURRENT_USER, src, 0, winreg.KEY_READ | winreg.KEY_WRITE) as skey:
-                val, reg_type = winreg.QueryValueEx(skey, name)
-                with winreg.CreateKey(winreg.HKEY_CURRENT_USER, dst) as dkey:
-                    winreg.SetValueEx(dkey, name, 0, reg_type, val)
-                winreg.DeleteValue(skey, name)
-            return {"ok": True, "name": name, "enabled": enabled}
+            if target_scope == "store_app":
+                if not target_cmd:
+                    return {"ok": False, "error": "Path registry Store startup kosong."}
+                with winreg.OpenKey(winreg.HKEY_CURRENT_USER, target_cmd, 0, winreg.KEY_SET_VALUE) as skey:
+                    winreg.SetValueEx(skey, "State", 0, winreg.REG_DWORD, 2 if enabled else 1)
+                    winreg.SetValueEx(skey, "UserEnabledStartupOnce", 0, winreg.REG_DWORD, 1)
+                return {"ok": True, "name": item_name, "enabled": bool(enabled), "scope": target_scope}
+
+            scope_map = {
+                "hkcu_run": (winreg.HKEY_CURRENT_USER, _APPROVED_RUN_SUBKEY),
+                "hklm_run": (winreg.HKEY_LOCAL_MACHINE, _APPROVED_RUN_SUBKEY),
+                "hklm32_run": (winreg.HKEY_LOCAL_MACHINE, _APPROVED_RUN32_SUBKEY),
+                "startup_folder": (winreg.HKEY_CURRENT_USER, _APPROVED_FOLDER_SUBKEY),
+            }
+            hive, app_key_path = scope_map.get(target_scope, (winreg.HKEY_CURRENT_USER, _APPROVED_RUN_SUBKEY))
+            with winreg.CreateKeyEx(hive, app_key_path, 0, winreg.KEY_SET_VALUE) as dkey:
+                winreg.SetValueEx(dkey, item_name, 0, winreg.REG_BINARY, self._build_approved_bytes(bool(enabled)))
+            return {"ok": True, "name": item_name, "enabled": bool(enabled), "scope": target_scope}
+        except PermissionError:
+            return {"ok": False, "error": "Entri HKLM membutuhkan hak Administrator."}
         except OSError as exc:
             return {"ok": False, "error": str(exc)}
+
+    def toggle_all_user_startup(self, enabled: bool) -> dict[str, Any]:
+        items = self.get_startup_items()
+        changed = 0
+        for it in items:
+            if not it.get("toggleable") or it.get("requires_admin"):
+                continue
+            if bool(it["enabled"]) == bool(enabled):
+                continue
+            res = self.toggle_startup_item(it["name"], bool(enabled), scope=it["scope"], command=it["command"])
+            if res.get("ok"):
+                changed += 1
+        return {"ok": True, "enabled": bool(enabled), "changed": changed, "items": self.get_startup_items()}
 
     def extract_download_zip(self, zip_path: str) -> dict[str, Any]:
         p = Path(zip_path).resolve()
@@ -502,6 +808,11 @@ class HardwareOSService:
             return {"ok": False, "error": str(exc)}
 
     def poll_hardware_events(self) -> list[dict[str, Any]]:
+        now = time.monotonic()
+        if (now - self._last_hw_poll_ts) < 2.5:
+            return []
+        self._last_hw_poll_ts = now
+
         events: list[dict[str, Any]] = []
         bat = self.get_battery_status()
         if bat["available"]:

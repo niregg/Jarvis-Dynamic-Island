@@ -22,8 +22,24 @@ backend/data/*.db-shm
 backend/data/*.db-wal
 backend/data/bridge_token.txt
 backend/data/dropzone_out/
+backend/data/lyrics_cache.json
+backend/data/shelf.json
+backend/data/skins_state.json
+backend/data/taskbar_state.json
+backend/data/tray_boost_state.json
+backend/data/wallpaper_state.json
 *.log
 logs/
+
+# Large installers & C++ compiler intermediates
+OllamaSetup.exe
+native/taskbar_tap/*.obj
+native/taskbar_tap/*.lib
+native/taskbar_tap/*.exp
+native/taskbar_tap/*.pdb
+native/taskbar_tap/*.old
+native/wallpaper/*.obj
+native/wallpaper/*.pdb
 
 # Operating System & IDE Artifacts
 .DS_Store

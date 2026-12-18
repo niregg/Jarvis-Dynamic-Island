@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import ctypes
+import json
 import os
 import shutil
 import subprocess
@@ -18,9 +19,10 @@ import psutil
 class SystemMonitor:
     """Monitors CPU, RAM, Network, NVML GPU, Win32 open apps, and Windows master audio."""
 
-    def __init__(self, history_len: int = 40) -> None:
+    def __init__(self, history_len: int = 40, tray_boost_svc: Any = None) -> None:
         self.last_net = psutil.net_io_counters()
         self.last_time = time.time()
+        self.tray_boost_svc = tray_boost_svc
         self.cpu_history: deque[float] = deque([0.0] * history_len, maxlen=history_len)
         self.down_history: deque[float] = deque([0.0] * history_len, maxlen=history_len)
         self.up_history: deque[float] = deque([0.0] * history_len, maxlen=history_len)
@@ -30,6 +32,7 @@ class SystemMonitor:
         self._gpu_handle = None
         self._gpu_name = "NVIDIA GPU"
         self._last_gpu_temp: int | None = None
+        self._gpu_cache: tuple[float, dict[str, Any]] | None = None
         self._init_nvml()
 
         self._last_active_ts: dict[int, float] = {}
@@ -65,7 +68,14 @@ class SystemMonitor:
                 self._nvml = None
                 self._gpu_handle = None
 
-    def get_gpu_stats(self) -> dict[str, Any]:
+    def get_gpu_stats(self, min_interval: float = 1.5) -> dict[str, Any]:
+        now = time.monotonic()
+        if self._gpu_cache is not None:
+            cached_ts, cached_val = self._gpu_cache
+            ttl = max(min_interval, 6.0 if cached_val.get("sleeping") else min_interval)
+            if (now - cached_ts) < ttl:
+                return cached_val
+
         with self._nvml_lock:
             if self._nvml is None or self._gpu_handle is None:
                 self._init_nvml()
@@ -100,7 +110,7 @@ class SystemMonitor:
                     temp = None
 
             if temp is None:
-                return {
+                res = {
                     "available": True,
                     "sleeping": True,
                     "name": self._gpu_name,
@@ -110,6 +120,8 @@ class SystemMonitor:
                     "mem_total_mb": 0,
                     "power_w": 0.0,
                 }
+                self._gpu_cache = (now, res)
+                return res
 
             self._last_gpu_temp = temp
 
@@ -137,7 +149,7 @@ class SystemMonitor:
             except Exception:
                 power_w = 0.0
 
-            return {
+            res = {
                 "available": True,
                 "sleeping": False,
                 "name": self._gpu_name,
@@ -147,8 +159,10 @@ class SystemMonitor:
                 "mem_total_mb": mem_total_mb,
                 "power_w": power_w,
             }
+            self._gpu_cache = (now, res)
+            return res
 
-    def get_metrics(self) -> dict[str, Any]:
+    def get_metrics(self, gpu_min_interval: float = 1.5) -> dict[str, Any]:
         now = time.time()
         dt = max(now - self.last_time, 0.1)
         current_net = psutil.net_io_counters()
@@ -165,7 +179,7 @@ class SystemMonitor:
 
         cpu_percent = round(float(psutil.cpu_percent(interval=None)), 1)
         ram = psutil.virtual_memory()
-        gpu = self.get_gpu_stats()
+        gpu = self.get_gpu_stats(min_interval=gpu_min_interval)
 
         self.cpu_history.append(cpu_percent)
         self.down_history.append(round(down_speed, 1))
@@ -388,6 +402,10 @@ class SystemMonitor:
             if act == "lock":
                 ok = bool(ctypes.windll.user32.LockWorkStation())
                 return {"ok": ok, "action": act}
+            if act == "tray_boost":
+                if self.tray_boost_svc is None:
+                    return {"ok": False, "action": act, "error": "TrayBoostService belum siap."}
+                return self.tray_boost_svc.run_boost()
             return {"ok": False, "error": f"Aksi cepat tidak dikenal: {action}"}
         except Exception as exc:
             return {"ok": False, "action": act, "error": str(exc)}

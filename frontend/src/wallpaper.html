@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Cyber Island Live Wallpaper</title>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+      user-select: none;
+    }
+    html, body {
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background: #000000;
+      pointer-events: none;
+    }
+    .wp-media {
+      position: fixed;
+      inset: 0;
+      width: 100vw;
+      height: 100vh;
+      display: none;
+      object-fit: cover;
+      object-position: 50% 50%;
+      pointer-events: none;
+    }
+    .wp-media.active {
+      display: block;
+    }
+    #wp-dim {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0);
+      transition: background 180ms cubic-bezier(0.22, 1, 0.36, 1);
+      pointer-events: none;
+    }
+  </style>
+</head>
+<body>
+  <video id="wp-video" class="wp-media" autoplay loop muted playsinline preload="auto"></video>
+  <img id="wp-image" class="wp-media" alt="">
+  <div id="wp-dim"></div>
+  <script>
+    const { ipcRenderer } = require('electron');
+
+    const videoEl = document.getElementById('wp-video');
+    const imageEl = document.getElementById('wp-image');
+    const dimEl = document.getElementById('wp-dim');
+
+    let currentUrl = '';
+    let currentType = '';
+    let latestCfg = null;
+
+    function applyVideoPlayback(cfg) {
+      if (!cfg) return;
+      const rate = Math.max(0.25, Math.min(2.0, Number(cfg.speed || 1.0)));
+      const vol = Math.max(0, Math.min(1, Number(cfg.volume ?? 0) / 100));
+      videoEl.playbackRate = rate;
+      videoEl.muted = Boolean(cfg.muted);
+      videoEl.volume = vol;
+
+      if (cfg.paused) {
+        if (!videoEl.paused) videoEl.pause();
+      } else if (videoEl.paused) {
+        videoEl.play().catch(() => {});
+      }
+    }
+
+    function applyConfig(cfg) {
+      if (!cfg) return;
+      latestCfg = cfg;
+
+      const fit = cfg.fit === 'contain' ? 'contain' : cfg.fit === 'fill' ? 'fill' : 'cover';
+      const posX = Math.max(0, Math.min(100, Number(cfg.pos_x ?? 50)));
+      const posY = Math.max(0, Math.min(100, Number(cfg.pos_y ?? 50)));
+      const pos = `${posX}% ${posY}%`;
+      const dimAlpha = Math.max(0, Math.min(0.8, Number(cfg.dim ?? 0) / 100));
+      dimEl.style.background = `rgba(0, 0, 0, ${dimAlpha})`;
+
+      if (cfg.media_type === 'image') {
+        if (currentType !== 'image') {
+          videoEl.pause();
+          videoEl.removeAttribute('src');
+          videoEl.load();
+          videoEl.classList.remove('active');
+          imageEl.classList.add('active');
+          currentType = 'image';
+        }
+        imageEl.style.objectFit = fit;
+        imageEl.style.objectPosition = pos;
+        if (currentUrl !== cfg.file_url) {
+          currentUrl = cfg.file_url || '';
+          imageEl.src = currentUrl;
+        }
+        return;
+      }
+
+      if (currentType !== 'video') {
+        imageEl.removeAttribute('src');
+        imageEl.classList.remove('active');
+        videoEl.classList.add('active');
+        currentType = 'video';
+      }
+
+      videoEl.style.objectFit = fit;
+      videoEl.style.objectPosition = pos;
+
+      if (currentUrl !== cfg.file_url) {
+        currentUrl = cfg.file_url || '';
+        videoEl.src = currentUrl;
+        videoEl.load();
+      }
+      applyVideoPlayback(cfg);
+    }
+
+    videoEl.addEventListener('loadedmetadata', () => applyVideoPlayback(latestCfg));
+    videoEl.addEventListener('canplay', () => applyVideoPlayback(latestCfg));
+    videoEl.addEventListener('error', () => {
+      const code = videoEl.error ? videoEl.error.code : 0;
+      ipcRenderer.send('wallpaper-error', `Video wallpaper gagal dimuat (kode ${code}).`);
+    });
+
+    ipcRenderer.on('wallpaper-config', (_event, cfg) => {
+      applyConfig(cfg);
+    });
+  </script>
+</body>
+</html>

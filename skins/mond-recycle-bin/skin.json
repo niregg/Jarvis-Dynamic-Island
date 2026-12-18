@@ -1,0 +1,16 @@
+{
+  "id": "mond-recycle-bin",
+  "name": "Mond Recycle Bin",
+  "description": "Status & pengosong Recycle Bin bergaya Mond di pojok wallpaper.",
+  "entry": "index.html",
+  "width": 250,
+  "height": 88,
+  "default_x": 1240,
+  "default_y": 730,
+  "default_active": true,
+  "default_scale": 1.0,
+  "default_text_color": "#ffffff",
+  "default_accent_color": "#fa7e00",
+  "supports_clock_format": false,
+  "supports_colors": true
+}

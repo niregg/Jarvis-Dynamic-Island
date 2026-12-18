@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Mii Power Skin</title>
+  <style>
+    @font-face {
+      font-family: 'Quicksand';
+      src: url('../../frontend/src/fonts/Quicksand.otf') format('opentype');
+    }
+    * { box-sizing: border-box; user-select: none; }
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background: transparent;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: grab;
+    }
+    body:active { cursor: grabbing; }
+    .pwr-root {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 10px;
+      padding: 8px;
+      transform-origin: center center;
+    }
+    .pwr-item {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      cursor: pointer;
+      color: var(--accent-color, #fa7e00);
+      filter: drop-shadow(0 2px 6px rgba(0, 0, 0, 0.65));
+      transition: transform 0.14s ease, filter 0.14s ease, color 0.14s ease;
+    }
+    .pwr-item:hover {
+      color: var(--accent-color, #fa7e00);
+      filter: drop-shadow(0 0 8px rgba(250, 126, 0, 0.45));
+      transform: translateX(2px) scale(1.06);
+    }
+    .pwr-item.armed { color: #fb7185; }
+    .pwr-lbl {
+      font-family: 'Quicksand', 'Segoe UI', sans-serif;
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.6px;
+      color: var(--text-color, #ffffff);
+      opacity: 0;
+      transition: opacity 0.15s ease;
+      text-transform: lowercase;
+    }
+    .pwr-item:hover .pwr-lbl,
+    .pwr-item.armed .pwr-lbl {
+      opacity: 1;
+    }
+  </style>
+</head>
+<body>
+  <div class="pwr-root" id="pwr-root">
+    <div class="pwr-item" data-pwr="sleep" title="Klik 2x untuk Sleep">
+      <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg>
+      <span class="pwr-lbl">sleep</span>
+    </div>
+    <div class="pwr-item" data-pwr="shutdown" title="Klik 2x untuk Shutdown">
+      <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18.36 6.64a9 9 0 1 1-12.73 0"/><line x1="12" y1="2" x2="12" y2="12"/></svg>
+      <span class="pwr-lbl">shutdown</span>
+    </div>
+    <div class="pwr-item" data-pwr="restart" title="Klik 2x untuk Restart">
+      <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/></svg>
+      <span class="pwr-lbl">restart</span>
+    </div>
+  </div>
+
+  <script>
+    const { ipcRenderer } = require('electron');
+    const API_BASE = 'http://127.0.0.1:8765';
+    const SKIN_ID = 'mii-power';
+    const root = document.getElementById('pwr-root');
+    let armedKey = '';
+    let armTimer = null;
+
+    ipcRenderer.on('skin-config', (_e, cfg) => {
+      document.documentElement.style.setProperty('--text-color', cfg.text_color || '#ffffff');
+      document.documentElement.style.setProperty('--accent-color', cfg.accent_color || '#fa7e00');
+      root.style.transform = `scale(${Number(cfg.scale) || 1.0})`;
+      root.style.opacity = String(Number(cfg.opacity) || 1.0);
+    });
+
+    document.querySelectorAll('.pwr-item').forEach((el) => {
+      el.addEventListener('click', (e) => {
+        e.stopPropagation();
+        const act = el.dataset.pwr;
+        if (armedKey !== act) {
+          document.querySelectorAll('.pwr-item').forEach((x) => {
+            x.classList.remove('armed');
+            x.querySelector('.pwr-lbl').textContent = x.dataset.pwr;
+          });
+          armedKey = act;
+          el.classList.add('armed');
+          el.querySelector('.pwr-lbl').textContent = 'confirm?';
+          clearTimeout(armTimer);
+          armTimer = setTimeout(() => {
+            armedKey = '';
+            el.classList.remove('armed');
+            el.querySelector('.pwr-lbl').textContent = act;
+          }, 2600);
+          return;
+        }
+        armedKey = '';
+        el.classList.remove('armed');
+        el.querySelector('.pwr-lbl').textContent = act;
+        fetch(`${API_BASE}/api/skins/power`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ action: act }),
+        }).catch(() => {});
+      });
+    });
+
+    let dragging = false;
+
+    function endDrag(e) {
+      if (!dragging) return;
+      dragging = false;
+      if (e && e.pointerId !== undefined) {
+        try { document.body.releasePointerCapture(e.pointerId); } catch {}
+      }
+      ipcRenderer.send('skin-drag-end', SKIN_ID);
+    }
+
+    document.body.addEventListener('pointerdown', (e) => {
+      if (e.button !== 0 || e.target.closest('.pwr-item')) return;
+      dragging = true;
+      try { document.body.setPointerCapture(e.pointerId); } catch {}
+      ipcRenderer.send('skin-drag-start', SKIN_ID);
+    });
+    document.body.addEventListener('pointerup', endDrag);
+    document.body.addEventListener('pointercancel', endDrag);
+    document.body.addEventListener('lostpointercapture', () => {
+      if (dragging) endDrag();
+    });
+    window.addEventListener('contextmenu', (e) => {
+      e.preventDefault();
+      endDrag();
+      ipcRenderer.send('skin-context-menu', SKIN_ID);
+    });
+  </script>
+</body>
+</html>

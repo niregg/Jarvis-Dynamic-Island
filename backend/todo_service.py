@@ -102,3 +102,24 @@ class TodoService:
                 self._save_locked()
                 return True
         return False
+
+    def update_item(self, item_id: str, text: str) -> dict[str, Any] | None:
+        cleaned = " ".join((text or "").strip().split())[:140]
+        if not cleaned:
+            raise ValueError("Teks tugas tidak boleh kosong.")
+        with self._lock:
+            for it in self._items:
+                if it["id"] == item_id:
+                    it["text"] = cleaned
+                    self._save_locked()
+                    return dict(it)
+        return None
+
+    def clear_completed(self) -> int:
+        with self._lock:
+            before = len(self._items)
+            self._items = [it for it in self._items if not it.get("done")]
+            removed = before - len(self._items)
+            if removed > 0:
+                self._save_locked()
+            return removed

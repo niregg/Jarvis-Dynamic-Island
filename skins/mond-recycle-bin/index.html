@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Mond Recycle Bin Skin</title>
+  <style>
+    @font-face {
+      font-family: 'Quicksand';
+      src: url('../../frontend/src/fonts/Quicksand.otf') format('opentype');
+    }
+    * { box-sizing: border-box; user-select: none; }
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background: transparent;
+      display: flex;
+      align-items: center;
+      justify-content: flex-end;
+      cursor: grab;
+    }
+    body:active { cursor: grabbing; }
+    .bin-root {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 8px 12px;
+      transform-origin: center center;
+      text-shadow: 0 2px 10px rgba(0, 0, 0, 0.55);
+    }
+    .bin-meta {
+      text-align: right;
+      font-family: 'Quicksand', 'Segoe UI', sans-serif;
+      color: var(--text-color, #ffffff);
+      text-transform: uppercase;
+    }
+    .bin-title {
+      font-size: 13px;
+      font-weight: 700;
+      letter-spacing: 1.8px;
+    }
+    .bin-sub {
+      font-size: 10.5px;
+      font-weight: 600;
+      letter-spacing: 1px;
+      font-variant-numeric: tabular-nums;
+      opacity: 0.88;
+      margin-top: 2px;
+      line-height: 1.25;
+    }
+    .bin-icon {
+      width: 38px;
+      height: 38px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--accent-color, #fa7e00);
+      cursor: pointer;
+      transition: transform 0.14s ease;
+    }
+    .bin-icon:hover { transform: scale(1.08); }
+    .bin-icon:active { transform: scale(0.94); }
+  </style>
+</head>
+<body>
+  <div class="bin-root" id="bin-root" title="Klik kiri: Buka Bin • Klik kanan ikon: Kosongkan">
+    <div class="bin-meta">
+      <div class="bin-title">RECYCLE BIN</div>
+      <div class="bin-sub" id="bin-info">FILES 0<br>SIZE 0 MB</div>
+    </div>
+    <div class="bin-icon" id="bin-btn">
+      <svg id="svg-empty" viewBox="0 0 24 24" width="32" height="32" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M3 6h18"/>
+        <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6"/>
+        <path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/>
+      </svg>
+      <svg id="svg-full" style="display:none" viewBox="0 0 24 24" width="32" height="32" fill="currentColor" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M3 6h18" fill="none" stroke-width="2"/>
+        <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6"/>
+        <path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2" fill="none" stroke-width="2"/>
+      </svg>
+    </div>
+  </div>
+
+  <script>
+    const { ipcRenderer } = require('electron');
+    const API_BASE = 'http://127.0.0.1:8765';
+    const SKIN_ID = 'mond-recycle-bin';
+
+    const root = document.getElementById('bin-root');
+    const binInfo = document.getElementById('bin-info');
+    const binBtn = document.getElementById('bin-btn');
+    const svgEmpty = document.getElementById('svg-empty');
+    const svgFull = document.getElementById('svg-full');
+
+    ipcRenderer.on('skin-config', (_e, cfg) => {
+      document.documentElement.style.setProperty('--text-color', cfg.text_color || '#ffffff');
+      document.documentElement.style.setProperty('--accent-color', cfg.accent_color || '#fa7e00');
+      root.style.transform = `scale(${Number(cfg.scale) || 1.0})`;
+      root.style.opacity = String(Number(cfg.opacity) || 1.0);
+    });
+
+    async function refreshBin() {
+      try {
+        const res = await fetch(`${API_BASE}/api/hardware/recycle-bin`);
+        const data = await res.json();
+        const items = Number(data.items || 0);
+        const mb = Number(data.size_mb || 0);
+        binInfo.innerHTML = `FILES ${items}<br>SIZE ${mb.toFixed(mb >= 10 ? 0 : 1)} MB`;
+        svgEmpty.style.display = items > 0 ? 'none' : 'block';
+        svgFull.style.display = items > 0 ? 'block' : 'none';
+      } catch {}
+    }
+
+    binBtn.addEventListener('click', (e) => {
+      e.stopPropagation();
+      fetch(`${API_BASE}/api/skins/open-bin`, { method: 'POST' }).catch(() => {});
+    });
+    binBtn.addEventListener('contextmenu', async (e) => {
+      e.preventDefault();
+      e.stopPropagation();
+      await fetch(`${API_BASE}/api/hardware/recycle-bin/empty`, { method: 'POST' }).catch(() => {});
+      await refreshBin();
+    });
+
+    let dragging = false;
+
+    function endDrag(e) {
+      if (!dragging) return;
+      dragging = false;
+      if (e && e.pointerId !== undefined) {
+        try { document.body.releasePointerCapture(e.pointerId); } catch {}
+      }
+      ipcRenderer.send('skin-drag-end', SKIN_ID);
+    }
+
+    document.body.addEventListener('pointerdown', (e) => {
+      if (e.button !== 0 || e.target.closest('#bin-btn')) return;
+      dragging = true;
+      try { document.body.setPointerCapture(e.pointerId); } catch {}
+      ipcRenderer.send('skin-drag-start', SKIN_ID);
+    });
+    document.body.addEventListener('pointerup', endDrag);
+    document.body.addEventListener('pointercancel', endDrag);
+    document.body.addEventListener('lostpointercapture', () => {
+      if (dragging) endDrag();
+    });
+    window.addEventListener('contextmenu', (e) => {
+      if (e.target.closest('#bin-btn')) return;
+      e.preventDefault();
+      endDrag();
+      ipcRenderer.send('skin-context-menu', SKIN_ID);
+    });
+
+    refreshBin();
+    setInterval(refreshBin, 12000);
+  </script>
+</body>
+</html>

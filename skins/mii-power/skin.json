@@ -1,0 +1,16 @@
+{
+  "id": "mii-power",
+  "name": "Mii Power",
+  "description": "Tombol cepat Sleep, Restart, dan Shutdown di desktop (konfirmasi 2 klik).",
+  "entry": "index.html",
+  "width": 110,
+  "height": 130,
+  "default_x": 36,
+  "default_y": 230,
+  "default_active": true,
+  "default_scale": 1.0,
+  "default_text_color": "#ffffff",
+  "default_accent_color": "#fa7e00",
+  "supports_clock_format": false,
+  "supports_colors": true
+}

@@ -620,3 +620,161 @@ def test_fase6_hud_automation_and_plugins(tmp_path: Path) -> None:
         assert r_plg.status_code == 200 and len(r_plg.json()["items"]) >= 2
         r_rel = client.post("/api/plugins/reload")
         assert r_rel.status_code == 200
+
+
+def test_voice_whisper_preprocessing_and_settings(tmp_path: Path) -> None:
+    import io
+    import wave
+
+    import numpy as np
+
+    from settings_service import SettingsService
+    from voice_service import VoiceService
+
+    cfg = SettingsService(tmp_path)
+    assert cfg.get_all()["whisper_model"] == "small"
+    assert cfg.get_all()["whisper_language"] == "id"
+    assert cfg.get_all()["voice_auto_stop"] is True
+
+    updated = cfg.update({
+        "whisper_model": "medium",
+        "whisper_language": "auto",
+        "mic_device_id": "mic-1",
+        "voice_auto_stop": False,
+    })
+    assert updated["whisper_model"] == "medium"
+    assert updated["whisper_language"] == "auto"
+    assert updated["mic_device_id"] == "mic-1"
+    assert updated["voice_auto_stop"] is False
+
+    # Invalid enum coercion falls back to defaults
+    coerced = cfg.update({"whisper_model": "invalid-model", "whisper_language": "zz"})
+    assert coerced["whisper_model"] == "small"
+    assert coerced["whisper_language"] == "id"
+
+    vs = VoiceService(model_size="small")
+    assert vs.status()["model"] == "small"
+    vs.set_model_size("medium")
+    assert vs.status()["model"] == "medium" and vs.status()["loaded"] is False
+    vs.set_model_size("invalid")
+    assert vs.status()["model"] == "medium"
+
+    # Build synthetic quiet 16kHz mono WAV (0.6s): 400Hz speech-band + 40Hz rumble + DC offset
+    sr = 16000
+    t = np.linspace(0.0, 0.6, int(sr * 0.6), endpoint=False)
+    sig = 0.012 * np.sin(2 * np.pi * 400.0 * t) + 0.015 * np.sin(2 * np.pi * 40.0 * t) + 0.08
+    pcm16 = np.clip(sig * 32767.0, -32768, 32767).astype(np.int16)
+
+    buf = io.BytesIO()
+    with wave.open(buf, "wb") as wf:
+        wf.setnchannels(1)
+        wf.setsampwidth(2)
+        wf.setframerate(sr)
+        wf.writeframes(pcm16.tobytes())
+
+    processed, rms_raw, dur = vs._decode_and_preprocess(buf.getvalue(), ".wav")
+    assert processed is not None
+    assert abs(dur - 0.6) < 0.02
+    assert rms_raw > 0.002
+    assert abs(float(np.mean(processed))) < 1e-3
+    # Normalized RMS should be boosted significantly toward target ~0.095
+    assert float(np.sqrt(np.mean(processed * processed))) > rms_raw * 3.0
+
+    # Short WAV (<0.25s) returns graceful error without loading model weights
+    short_pcm = np.zeros(int(sr * 0.1), dtype=np.int16)
+    short_buf = io.BytesIO()
+    with wave.open(short_buf, "wb") as wf:
+        wf.setnchannels(1)
+        wf.setsampwidth(2)
+        wf.setframerate(sr)
+        wf.writeframes(short_pcm.tobytes())
+
+    with TestClient(server.app) as client:
+        resp = client.post(
+            "/api/voice/transcribe",
+            files={"file": ("short.wav", short_buf.getvalue(), "audio/wav")},
+            data={"language": "id"},
+        )
+        assert resp.status_code == 200
+        body = resp.json()
+        assert body["ok"] is False and "singkat" in body["error"].lower()
+
+
+def test_ui_theme_todo_edit_and_shelf_thumb(tmp_path: Path) -> None:
+    from PIL import Image
+
+    from settings_service import SettingsService
+    from todo_service import TodoService
+
+    cfg = SettingsService(tmp_path)
+    up = cfg.update({
+        "ui_theme": "oled",
+        "ui_scale": "compact",
+        "ui_opacity": 0.40,
+        "default_accent": "rose",
+        "ui_sounds": True,
+    })
+    assert up["ui_theme"] == "oled"
+    assert up["ui_scale"] == "compact"
+    assert up["ui_opacity"] == 0.70  # clamped min
+    assert up["default_accent"] == "rose"
+    assert up["ui_sounds"] is True
+
+    ts = TodoService(tmp_path)
+    it1 = ts.add_item("Draft awal")
+    it2 = ts.add_item("Sudah beres")
+    ts.toggle_item(it2["id"])
+    edited = ts.update_item(it1["id"], "Revisi final")
+    assert edited is not None and edited["text"] == "Revisi final"
+    removed = ts.clear_completed()
+    assert removed == 1
+    assert [x["id"] for x in ts.list_items()] == [it1["id"]]
+
+    img_path = tmp_path / "sample.png"
+    Image.new("RGBA", (200, 120), (34, 211, 238, 255)).save(img_path, format="PNG")
+
+    with TestClient(server.app) as client:
+        add_todo = client.post("/api/todos", json={"text": "Cek API patch"})
+        assert add_todo.status_code == 200
+        tid = add_todo.json()["item"]["id"]
+        patch_res = client.patch(f"/api/todos/{tid}", json={"text": "Updated via API"})
+        assert patch_res.status_code == 200 and patch_res.json()["item"]["text"] == "Updated via API"
+        client.post(f"/api/todos/{tid}/toggle")
+        clr = client.post("/api/todos/clear-completed")
+        assert clr.status_code == 200 and clr.json()["removed"] >= 1
+
+        sh_add = client.post("/api/shelf/add", json={"paths": [str(img_path)]})
+        assert sh_add.status_code == 200
+        sid = sh_add.json()["added"][0]["id"]
+        thumb = client.get(f"/api/shelf/thumb/{sid}")
+        assert thumb.status_code == 200
+        assert thumb.headers["content-type"] == "image/png"
+        client.delete(f"/api/shelf/{sid}")
+
+
+def test_git_hud_dismiss_and_reappear_on_change(tmp_path: Path) -> None:
+    import subprocess
+
+    repo = tmp_path / "demo_repo"
+    repo.mkdir()
+    subprocess.run(["git", "init"], cwd=str(repo), check=True, capture_output=True)
+    (repo / "app.py").write_text("print('v1')\n", encoding="utf-8")
+
+    hud = ContextualHudService([repo])
+    h1, _ = hud.evaluate("Code.exe", "app.py", {"gpu": {"load_percent": 5}}, {"mic_active": False})
+    assert h1["mode"] == "coding"
+    assert any(a["id"] == "git_refresh" for a in h1["actions"])
+
+    res = hud.run_action("git_refresh")
+    assert res["ok"] is True and res["dismissed"] is True and res["git"]["dirty_count"] == 1
+
+    # Same git state stays hidden
+    h2, _ = hud.evaluate("Code.exe", "app.py", {"gpu": {"load_percent": 5}}, {"mic_active": False})
+    assert h2["mode"] == "default" and h2["actions"] == []
+
+    # Force cache expiration and introduce a new git change -> HUD reappears
+    hud._git_cache = None
+    (repo / "extra.py").write_text("print('v2')\n", encoding="utf-8")
+    h3, _ = hud.evaluate("Code.exe", "app.py", {"gpu": {"load_percent": 5}}, {"mic_active": False})
+    assert h3["mode"] == "coding"
+    assert "(2 diubah)" in h3["badge"]

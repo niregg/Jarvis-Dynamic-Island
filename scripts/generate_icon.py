@@ -17,7 +17,7 @@ def _encode_rgba_png(width: int, height: int, rgba: bytearray) -> bytes:
     raw_rows = bytearray()
     stride = width * 4
     for y in range(height):
-        raw_rows.append(0)  # filter type 0
+        raw_rows.append(0)
         raw_rows.extend(rgba[y * stride : (y + 1) * stride])
     ihdr = struct.pack(">IIBBBBB", width, height, 8, 6, 0, 0, 0)
     idat = zlib.compress(bytes(raw_rows), level=9)
@@ -46,7 +46,9 @@ def _blend_pixel(
     buf[idx + 3] = int(min(255, round(out_a * 255)))
 
 
-def _sd_rounded_box(px: float, py: float, cx: float, cy: float, hx: float, hy: float, r: float) -> float:
+def _sd_rounded_box(
+    px: float, py: float, cx: float, cy: float, hx: float, hy: float, r: float
+) -> float:
     dx = abs(px - cx) - hx + r
     dy = abs(py - cy) - hy + r
     out_d = math.hypot(max(dx, 0.0), max(dy, 0.0))
@@ -54,78 +56,104 @@ def _sd_rounded_box(px: float, py: float, cx: float, cy: float, hx: float, hy: f
     return out_d + in_d - r
 
 
+def _sd_four_point_star(px: float, py: float, cx: float, cy: float, radius: float) -> float:
+    x = abs(px - cx) / max(1e-6, radius)
+    y = abs(py - cy) / max(1e-6, radius)
+    # Superellipse star profile: x^0.55 + y^0.55 <= 1
+    d = (x**0.55 + y**0.55) - 1.0
+    return d * radius * 0.55
+
+
 def render_icon(size: int) -> bytes:
-    """Render an anti-aliased obsidian rounded-square badge with glowing cyan island & cyber pet."""
+    """Render crisp squircle obsidian-indigo glass icon with glossy island pill & 4-point AI sparkle."""
     buf = bytearray(size * size * 4)
-    aa = 1.25 / size
+    aa = max(1.1 / size, 0.004)
 
     for y in range(size):
         ny = (y + 0.5) / size
         for x in range(size):
             nx = (x + 0.5) / size
 
-            # Outer rounded-square dark obsidian plate
-            d_outer = _sd_rounded_box(nx, ny, 0.5, 0.5, 0.44, 0.44, 0.14)
+            # 1. Outer Squircle Glass Plate (#090e1a -> #131c36)
+            d_outer = _sd_rounded_box(nx, ny, 0.5, 0.5, 0.44, 0.44, 0.22)
             if d_outer < aa:
                 alpha = max(0.0, min(1.0, (aa - d_outer) / (2.0 * aa)))
-                # Subtle vertical gradient (#0c101b -> #172033)
-                bg_r = int(12 + ny * 11)
-                bg_g = int(16 + ny * 16)
-                bg_b = int(27 + ny * 24)
+                # Diagonal deep obsidian-to-midnight-indigo gradient
+                t = max(0.0, min(1.0, ny * 0.72 + nx * 0.28))
+                bg_r = int(9 + t * 14)
+                bg_g = int(14 + t * 18)
+                bg_b = int(26 + t * 34)
+
+                # Soft internal cyan ambient radial bloom around pill & star
+                glow_d = math.hypot(nx - 0.52, ny - 0.48)
+                glow = max(0.0, 1.0 - glow_d / 0.48) ** 2.2 * 0.36
+                bg_r = min(255, int(bg_r + glow * 34))
+                bg_g = min(255, int(bg_g + glow * 175))
+                bg_b = min(255, int(bg_b + glow * 230))
                 _blend_pixel(buf, size, x, y, bg_r, bg_g, bg_b, int(alpha * 255))
 
-                # Subtle cyan rim glow along outer border
-                if -0.035 < d_outer < 0.005:
-                    rim_alpha = (1.0 - abs(d_outer + 0.015) / 0.025) * 0.65 * alpha
-                    if rim_alpha > 0:
-                        _blend_pixel(buf, size, x, y, 56, 189, 248, int(rim_alpha * 255))
+                # Specular top-weighted glass rim highlight
+                if -0.028 < d_outer < 0.004:
+                    rim_w = 1.0 - abs(d_outer + 0.012) / 0.018
+                    top_bias = max(0.25, 1.15 - ny * 0.95)
+                    rim_a = max(0.0, min(1.0, rim_w * top_bias * 0.72 * alpha))
+                    _blend_pixel(buf, size, x, y, 125, 211, 252, int(rim_a * 255))
 
-            # Central Dynamic Island capsule
-            d_pill = _sd_rounded_box(nx, ny, 0.5, 0.58, 0.36, 0.15, 0.15)
+            # 2. Central Dynamic Island Glossy Capsule
+            d_pill = _sd_rounded_box(nx, ny, 0.5, 0.5, 0.37, 0.165, 0.165)
             if d_pill < aa:
                 p_alpha = max(0.0, min(1.0, (aa - d_pill) / (2.0 * aa)))
-                _blend_pixel(buf, size, x, y, 5, 8, 15, int(p_alpha * 255))
-                if abs(d_pill) < 0.022:
-                    edge_a = (1.0 - abs(d_pill) / 0.022) * p_alpha
-                    _blend_pixel(buf, size, x, y, 34, 211, 238, int(edge_a * 235))
+                _blend_pixel(buf, size, x, y, 4, 7, 14, int(p_alpha * 246))
 
-            # Glowing cyber pet head sitting atop the pill
-            d_pet = _sd_rounded_box(nx, ny, 0.5, 0.34, 0.15, 0.11, 0.05)
-            if d_pet < aa:
-                pet_a = max(0.0, min(1.0, (aa - d_pet) / (2.0 * aa)))
-                _blend_pixel(buf, size, x, y, 56, 189, 248, int(pet_a * 255))
+                # Subtle glossy sheen along top half of capsule
+                if ny < 0.50:
+                    sheen = (0.50 - ny) / 0.165 * 0.16 * p_alpha
+                    _blend_pixel(buf, size, x, y, 224, 242, 254, int(sheen * 255))
 
-            # Pet left & right ears
-            for ear_cx in (0.39, 0.61):
-                d_ear = _sd_rounded_box(nx, ny, ear_cx, 0.22, 0.04, 0.045, 0.015)
-                if d_ear < aa:
-                    ea = max(0.0, min(1.0, (aa - d_ear) / (2.0 * aa)))
-                    _blend_pixel(buf, size, x, y, 2, 132, 199, int(ea * 255))
+                # Crisp cyan capsule border
+                if abs(d_pill) < 0.020:
+                    edge_a = (1.0 - abs(d_pill) / 0.020) * p_alpha
+                    _blend_pixel(buf, size, x, y, 56, 189, 248, int(edge_a * 235))
 
-            # Visor strip + glowing eyes inside pet head
-            d_visor = _sd_rounded_box(nx, ny, 0.5, 0.345, 0.11, 0.045, 0.02)
-            if d_visor < aa:
-                va = max(0.0, min(1.0, (aa - d_visor) / (2.0 * aa)))
-                _blend_pixel(buf, size, x, y, 15, 23, 42, int(va * 255))
-
-            for eye_cx in (0.445, 0.555):
-                d_eye = _sd_rounded_box(nx, ny, eye_cx, 0.345, 0.022, 0.025, 0.01)
-                if d_eye < aa:
-                    ea = max(0.0, min(1.0, (aa - d_eye) / (2.0 * aa)))
-                    _blend_pixel(buf, size, x, y, 224, 242, 254, int(ea * 255))
-
-            # Equalizer bars inside the island capsule
-            for bar_idx, (bx, bh) in enumerate([(0.30, 0.045), (0.35, 0.075), (0.40, 0.055)]):
-                d_bar = _sd_rounded_box(nx, ny, bx, 0.58, 0.014, bh, 0.008)
+            # 3. Four Rounded Pill Equalizer Bars (cyan -> sky gradient)
+            eq_specs = [
+                (0.255, 0.048),
+                (0.320, 0.088),
+                (0.385, 0.064),
+                (0.450, 0.098),
+            ]
+            for idx_b, (bx, bh) in enumerate(eq_specs):
+                d_bar = _sd_rounded_box(nx, ny, bx, 0.5, 0.019, bh, 0.018)
                 if d_bar < aa:
                     ba = max(0.0, min(1.0, (aa - d_bar) / (2.0 * aa)))
-                    _blend_pixel(buf, size, x, y, 34, 211, 238, int(ba * 255))
+                    grad_k = idx_b / 3.0
+                    br = int(34 + grad_k * 28)
+                    bg = int(211 - grad_k * 20)
+                    bb = int(238 + grad_k * 12)
+                    _blend_pixel(buf, size, x, y, br, bg, bb, int(ba * 255))
 
-            # Status dot on right side of capsule
-            d_dot = math.hypot(nx - 0.70, ny - 0.58) - 0.038
-            if d_dot < aa:
-                da = max(0.0, min(1.0, (aa - d_dot) / (2.0 * aa)))
-                _blend_pixel(buf, size, x, y, 16, 185, 129, int(da * 255))
+            # 4. Glowing 4-Point AI Sparkle Star on Right Side of Capsule
+            star_cx, star_cy = 0.675, 0.50
+            star_dist = math.hypot(nx - star_cx, ny - star_cy)
+            if star_dist < 0.17:
+                halo = max(0.0, 1.0 - star_dist / 0.17) ** 2.4 * 0.45
+                _blend_pixel(buf, size, x, y, 56, 189, 248, int(halo * 255))
+
+            d_star = _sd_four_point_star(nx, ny, star_cx, star_cy, 0.095)
+            if d_star < aa:
+                sa = max(0.0, min(1.0, (aa - d_star) / (2.0 * aa)))
+                # White-cyan core fade
+                core_fade = max(0.0, 1.0 - star_dist / 0.095)
+                sr = int(125 + core_fade * 130)
+                sg = int(225 + core_fade * 30)
+                sb = 255
+                _blend_pixel(buf, size, x, y, sr, sg, sb, int(sa * 255))
+
+            # Secondary micro-sparkle dot
+            d_micro = _sd_four_point_star(nx, ny, 0.765, 0.425, 0.036)
+            if d_micro < aa:
+                ma = max(0.0, min(1.0, (aa - d_micro) / (2.0 * aa)))
+                _blend_pixel(buf, size, x, y, 165, 243, 252, int(ma * 240))
 
     return _encode_rgba_png(size, size, buf)
 

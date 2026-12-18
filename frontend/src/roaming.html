@@ -13,12 +13,15 @@
       display: flex;
       align-items: center;
       justify-content: center;
-      -webkit-app-region: drag;
     }
     #roam-canvas {
       width: 112px;
       height: 112px;
-      cursor: pointer;
+      cursor: grab;
+      -webkit-app-region: no-drag;
+    }
+    #roam-canvas:active {
+      cursor: grabbing;
     }
   </style>
 </head>
@@ -30,6 +33,28 @@
     const canvas = document.getElementById('roam-canvas');
     const pet = new window.VectorCyberPet(canvas);
     pet.setPaused(false);
+
+    let roamDrag = null;
+    canvas.addEventListener('pointerdown', (e) => {
+      if (e.button !== 0) return;
+      roamDrag = { lastX: e.screenX, lastY: e.screenY };
+      canvas.setPointerCapture(e.pointerId);
+    });
+    canvas.addEventListener('pointermove', (e) => {
+      if (!roamDrag) return;
+      const dx = e.screenX - roamDrag.lastX;
+      const dy = e.screenY - roamDrag.lastY;
+      if (dx !== 0 || dy !== 0) {
+        roamDrag.lastX = e.screenX;
+        roamDrag.lastY = e.screenY;
+        ipcRenderer.send('roaming-move', dx, dy);
+      }
+    });
+    canvas.addEventListener('pointerup', (e) => {
+      if (!roamDrag) return;
+      roamDrag = null;
+      try { canvas.releasePointerCapture(e.pointerId); } catch {}
+    });
 
     canvas.addEventListener('dblclick', () => {
       pet.triggerHappy();

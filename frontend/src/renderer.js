@@ -116,8 +116,55 @@ const audioDeviceSelect = document.getElementById('audio-device-select');
 const disksStrip = document.getElementById('disks-strip');
 const usbStrip = document.getElementById('usb-strip');
 const btnCleanTemp = document.getElementById('btn-clean-temp');
+const btnSkinsFolder = document.getElementById('btn-skins-folder');
+const btnSkinsScan = document.getElementById('btn-skins-scan');
+const btnSkinSeconds = document.getElementById('btn-skin-seconds');
+const skinGlobalText = document.getElementById('skin-global-text');
+let lastSkinShowSeconds = false;
+const skinGlobalAccent = document.getElementById('skin-global-accent');
+const skinsCountLbl = document.getElementById('skins-count-lbl');
+const desktopSkinsList = document.getElementById('desktop-skins-list');
+const ttbStatusPill = document.getElementById('ttb-status-pill');
+const btnTtbEngine = document.getElementById('btn-ttb-engine');
+const btnTtbStartup = document.getElementById('btn-ttb-startup');
+const ttbColor = document.getElementById('ttb-color');
+const ttbAlpha = document.getElementById('ttb-alpha');
+const ttbAlphaLbl = document.getElementById('ttb-alpha-lbl');
+const btnTtbLine = document.getElementById('btn-ttb-line');
+const ttbRulesList = document.getElementById('ttb-rules-list');
+let lastTtbState = null;
+const wpStatusPill = document.getElementById('wp-status-pill');
+const btnWpEngine = document.getElementById('btn-wp-engine');
+const btnWpStartup = document.getElementById('btn-wp-startup');
+const btnWpPick = document.getElementById('btn-wp-pick');
+const btnWpFolder = document.getElementById('btn-wp-folder');
+const btnWpScan = document.getElementById('btn-wp-scan');
+const wpSpeed = document.getElementById('wp-speed');
+const wpSpeedLbl = document.getElementById('wp-speed-lbl');
+const btnWpMute = document.getElementById('btn-wp-mute');
+const wpVolume = document.getElementById('wp-volume');
+const wpVolumeLbl = document.getElementById('wp-volume-lbl');
+const wpDim = document.getElementById('wp-dim');
+const wpDimLbl = document.getElementById('wp-dim-lbl');
+const wpPosX = document.getElementById('wp-posx');
+const wpPosY = document.getElementById('wp-posy');
+const wpPosLbl = document.getElementById('wp-pos-lbl');
+const btnWpPauseFull = document.getElementById('btn-wp-pause-full');
+const btnWpPauseBatt = document.getElementById('btn-wp-pause-batt');
+const wpCountLbl = document.getElementById('wp-count-lbl');
+const wpMediaList = document.getElementById('wp-media-list');
+let lastWpState = null;
 const culpritsList = document.getElementById('culprits-list');
+const btnLoadTray = document.getElementById('btn-load-tray');
+const trayPanel = document.getElementById('tray-panel');
+const traySummaryLbl = document.getElementById('tray-summary-lbl');
+const btnTrayBoostAll = document.getElementById('btn-tray-boost-all');
+const trayAppsList = document.getElementById('tray-apps-list');
 const btnLoadStartup = document.getElementById('btn-load-startup');
+const startupPanel = document.getElementById('startup-panel');
+const startupSummaryLbl = document.getElementById('startup-summary-lbl');
+const btnStartupAllOff = document.getElementById('btn-startup-all-off');
+const btnStartupAllOn = document.getElementById('btn-startup-all-on');
 const startupList = document.getElementById('startup-list');
 const totpList = document.getElementById('totp-list');
 const totpLabel = document.getElementById('totp-label');
@@ -183,6 +230,55 @@ const handleAmbientProgress = document.getElementById('handle-ambient-progress')
 const musicEqStrip = document.getElementById('music-eq-strip');
 const habitatCard = document.querySelector('.habitat-card');
 const setWeatherCity = document.getElementById('set-weather-city');
+const segTabs = document.querySelector('.seg-tabs');
+const segIndicator = document.getElementById('seg-indicator');
+const wsStatusDot = document.getElementById('ws-status-dot');
+const drawerScrim = document.getElementById('drawer-scrim');
+const musicSeekTooltip = document.getElementById('music-seek-tooltip');
+const btnMusicTools = document.getElementById('btn-music-tools');
+const musicToolsRow = document.getElementById('music-tools-row');
+const voiceLiveHud = document.getElementById('voice-live-hud');
+const voiceLevelBars = document.querySelectorAll('#voice-level-bars span');
+const voiceRecTimer = document.getElementById('voice-rec-timer');
+const voiceRecLabel = document.getElementById('voice-rec-label');
+const btnVoiceStop = document.getElementById('btn-voice-stop');
+const btnVoiceCancel = document.getElementById('btn-voice-cancel');
+const setWhisperModel = document.getElementById('set-whisper-model');
+const setWhisperLang = document.getElementById('set-whisper-lang');
+const setMicDevice = document.getElementById('set-mic-device');
+const setVoiceAutostop = document.getElementById('set-voice-autostop');
+const btnPinOpen = document.getElementById('btn-pin-open');
+const dropOverlay = document.getElementById('drop-overlay');
+const uiTooltip = document.getElementById('ui-tooltip');
+const uiToastText = document.getElementById('ui-toast-text');
+const uiToastUndo = document.getElementById('ui-toast-undo');
+const peekProgress = document.getElementById('peek-progress');
+const handleWeatherIcon = document.getElementById('handle-weather-icon');
+const coverBox = document.getElementById('cover-box');
+const coverGlow = document.getElementById('cover-glow');
+const musicRow = document.getElementById('music-row');
+const musicIdleLaunch = document.getElementById('music-idle-launch');
+const clipSearchInput = document.getElementById('clip-search-input');
+const cntShelf = document.getElementById('cnt-shelf');
+const cntTodo = document.getElementById('cnt-todo');
+const cntPlugins = document.getElementById('cnt-plugins');
+const btnTodoClearDone = document.getElementById('btn-todo-clear-done');
+const focusGaugeCircle = document.getElementById('focus-gauge-circle');
+const focusGaugeNum = document.getElementById('focus-gauge-num');
+const focusStackedBar = document.getElementById('focus-stacked-bar');
+const aiOfflineBanner = document.getElementById('ai-offline-banner');
+const btnAiRetryOllama = document.getElementById('btn-ai-retry-ollama');
+const btnAiClear = document.getElementById('btn-ai-clear');
+const btnAiStop = document.getElementById('btn-ai-stop');
+const btnChatScrollBottom = document.getElementById('btn-chat-scroll-bottom');
+const btnGestureGuide = document.getElementById('btn-gesture-guide');
+const gestureGuidePanel = document.getElementById('gesture-guide-panel');
+const setTheme = document.getElementById('set-theme');
+const setScale = document.getElementById('set-scale');
+const setAccent = document.getElementById('set-accent');
+const setOpacity = document.getElementById('set-opacity');
+const setOpacityVal = document.getElementById('set-opacity-val');
+const setUiSounds = document.getElementById('set-ui-sounds');
 const aiQuickPrompts = document.getElementById('ai-quick-prompts');
 
 const musicEqBars = [];
@@ -246,6 +342,16 @@ let lastAudioDevRefreshAt = 0;
 let lastSettingsSig = '';
 let lastRagSig = '';
 let lastSessionsSig = '';
+let isPinnedOpen = false;
+let activeTabId = 'tab-music';
+let clipSearchQuery = '';
+let clipFilterMode = 'all';
+let todoFilterMode = 'all';
+const hiddenDeletedIds = new Set();
+let activeAiAbort = null;
+let uiSoundCtx = null;
+let pendingUndoCommit = null;
+let pendingUndoCancel = null;
 let currentLyricOffset = 0;
 let currentKindOverride = 'auto';
 let lastRoamingFlag = null;
@@ -412,13 +518,18 @@ function applyAlbumTheme(accent) {
   ambientTint.style.background = `radial-gradient(circle at 32% 15%, rgba(${accent.rgb}, 0.24), rgba(129, 140, 248, 0.08) 48%, transparent 74%)`;
 }
 
+let lastResetAccentKey = '';
 function resetAlbumTheme() {
+  const accentKey = (lastState?.settings || {}).default_accent || 'cyan';
+  if (currentAlbumAccent === null && lastResetAccentKey === accentKey) return;
   currentAlbumAccent = null;
   lastExtractedCover = '';
+  lastResetAccentKey = accentKey;
   const root = document.documentElement;
-  root.style.setProperty('--album-accent', '#22d3ee');
-  root.style.setProperty('--album-accent-rgb', '34, 211, 238');
-  root.style.setProperty('--album-accent-light', '#67e8f9');
+  const pal = DEFAULT_ACCENT_MAP[accentKey] || DEFAULT_ACCENT_MAP.cyan;
+  root.style.setProperty('--album-accent', pal[0]);
+  root.style.setProperty('--album-accent-rgb', pal[1]);
+  root.style.setProperty('--album-accent-light', pal[2]);
   pet.setAccentColor(null);
   ambientTint.style.background = '';
 }
@@ -458,14 +569,129 @@ function setInteractive(interactive) {
 }
 
 let uiToastTimer = null;
+function hideToast() {
+  if (!uiToast) return;
+  uiToast.classList.add('hidden');
+  if (uiToastUndo) uiToastUndo.classList.add('hidden');
+  if (pendingUndoCommit) {
+    const commit = pendingUndoCommit;
+    pendingUndoCommit = null;
+    pendingUndoCancel = null;
+    commit();
+  }
+}
+
 function showToast(text, ms = 2400) {
   if (!uiToast || !text) return;
-  uiToast.textContent = text;
+  if (pendingUndoCommit) {
+    const commit = pendingUndoCommit;
+    pendingUndoCommit = null;
+    pendingUndoCancel = null;
+    commit();
+  }
+  if (uiToastText) uiToastText.textContent = text;
+  else uiToast.textContent = text;
+  if (uiToastUndo) uiToastUndo.classList.add('hidden');
   uiToast.classList.remove('hidden');
   if (uiToastTimer) clearTimeout(uiToastTimer);
-  uiToastTimer = setTimeout(() => {
+  uiToastTimer = setTimeout(hideToast, ms);
+}
+
+function showUndoToast(text, onUndo, onCommit, ms = 4000) {
+  if (!uiToast || !text) return;
+  if (pendingUndoCommit) {
+    const prevCommit = pendingUndoCommit;
+    pendingUndoCommit = null;
+    prevCommit();
+  }
+  if (uiToastText) uiToastText.textContent = text;
+  pendingUndoCancel = onUndo;
+  pendingUndoCommit = onCommit;
+  if (uiToastUndo) uiToastUndo.classList.remove('hidden');
+  uiToast.classList.remove('hidden');
+  if (uiToastTimer) clearTimeout(uiToastTimer);
+  uiToastTimer = setTimeout(hideToast, ms);
+}
+
+if (uiToastUndo) {
+  uiToastUndo.addEventListener('click', (e) => {
+    e.stopPropagation();
+    if (uiToastTimer) clearTimeout(uiToastTimer);
+    const undoFn = pendingUndoCancel;
+    pendingUndoCancel = null;
+    pendingUndoCommit = null;
     uiToast.classList.add('hidden');
-  }, ms);
+    uiToastUndo.classList.add('hidden');
+    if (typeof undoFn === 'function') undoFn();
+  });
+}
+
+function playUiSound(kind = 'click') {
+  if (!Boolean((lastState?.settings || {}).ui_sounds)) return;
+  try {
+    if (!uiSoundCtx) uiSoundCtx = new AudioContext();
+    if (uiSoundCtx.state === 'suspended') uiSoundCtx.resume().catch(() => {});
+    const now = uiSoundCtx.currentTime;
+    const osc = uiSoundCtx.createOscillator();
+    const gain = uiSoundCtx.createGain();
+    osc.connect(gain);
+    gain.connect(uiSoundCtx.destination);
+    const freqMap = {
+      open: [420, 620, 0.09],
+      close: [520, 320, 0.08],
+      mic_on: [540, 740, 0.08],
+      mic_off: [620, 440, 0.07],
+      done: [520, 860, 0.11],
+      click: [600, 660, 0.045],
+    };
+    const [f1, f2, dur] = freqMap[kind] || freqMap.click;
+    osc.type = 'sine';
+    osc.frequency.setValueAtTime(f1, now);
+    osc.frequency.exponentialRampToValueAtTime(f2, now + dur);
+    gain.gain.setValueAtTime(0.032, now);
+    gain.gain.exponentialRampToValueAtTime(0.0001, now + dur);
+    osc.start(now);
+    osc.stop(now + dur + 0.01);
+  } catch {
+    // Ignore audio feedback failures
+  }
+}
+
+function syncRangeFill(el) {
+  if (!el || el.type !== 'range') return;
+  const min = Number(el.min || 0);
+  const max = Number(el.max || 100);
+  const val = Number(el.value || 0);
+  const pct = max > min ? ((val - min) / (max - min)) * 100 : 0;
+  el.style.setProperty('--fill-pct', `${Math.max(0, Math.min(100, pct)).toFixed(1)}%`);
+}
+
+function makeAppAvatar(name) {
+  const txt = String(name || '?').trim();
+  let hash = 0;
+  for (let i = 0; i < txt.length; i += 1) {
+    hash = ((hash << 5) - hash + txt.charCodeAt(i)) | 0;
+  }
+  const hue = Math.abs(hash) % 360;
+  const el = document.createElement('span');
+  el.className = 'app-avatar';
+  el.style.background = `linear-gradient(135deg, hsl(${hue}, 68%, 46%), hsl(${(hue + 28) % 360}, 72%, 34%))`;
+  el.textContent = (txt[0] || '?').toUpperCase();
+  return el;
+}
+
+function makeTrashSvg() {
+  const s = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+  s.setAttribute('viewBox', '0 0 24 24');
+  s.setAttribute('width', '12');
+  s.setAttribute('height', '12');
+  s.setAttribute('fill', 'none');
+  s.setAttribute('stroke', 'currentColor');
+  s.setAttribute('stroke-width', '1.9');
+  s.setAttribute('stroke-linecap', 'round');
+  s.setAttribute('stroke-linejoin', 'round');
+  s.innerHTML = '<path d="M18 6 6 18"/><path d="m6 6 12 12"/>';
+  return s;
 }
 
 function setCaptionOverride(text, ms = 3200) {
@@ -524,25 +750,35 @@ function appendInlineFormatted(parent, line) {
   }
 }
 
+function appendCodeHighlighted(preEl, rawCode) {
+  const tokenRe = /(\/\/.*$|#.*$|"(?:\\.|[^"])*"|'(?:\\.|[^'])*'|\b(?:const|let|var|function|return|async|await|def|class|import|from|if|else|elif|for|while|try|except|true|false|null|None|True|False)\b|\b\d+(?:\.\d+)?\b)/gm;
+  let lastIdx = 0;
+  let match = null;
+  while ((match = tokenRe.exec(rawCode)) !== null) {
+    if (match.index > lastIdx) {
+      preEl.appendChild(document.createTextNode(rawCode.slice(lastIdx, match.index)));
+    }
+    const tok = match[0];
+    const span = document.createElement('span');
+    if (tok.startsWith('//') || tok.startsWith('#')) span.className = 'tok-cmt';
+    else if (tok.startsWith('"') || tok.startsWith("'")) span.className = 'tok-str';
+    else if (/^\d/.test(tok)) span.className = 'tok-num';
+    else span.className = 'tok-kw';
+    span.textContent = tok;
+    preEl.appendChild(span);
+    lastIdx = tokenRe.lastIndex;
+  }
+  if (lastIdx < rawCode.length) {
+    preEl.appendChild(document.createTextNode(rawCode.slice(lastIdx)));
+  }
+}
+
 function formatMarkdownSafe(container, text) {
   container.replaceChildren();
-  const segments = String(text || '').split(/```(?:[a-zA-Z0-9_-]+)?\n?([\s\S]*?)```/g);
-  for (let i = 0; i < segments.length; i += 1) {
-    const seg = segments[i];
-    if (i % 2 === 1) {
-      const wrap = document.createElement('div');
-      wrap.className = 'md-code-wrap';
-      const pre = document.createElement('pre');
-      pre.textContent = seg.trim();
-      const copyBtn = document.createElement('button');
-      copyBtn.className = 'mini-btn md-code-copy';
-      copyBtn.textContent = 'Copy';
-      copyBtn.onclick = () => copyTextFeedback(seg.trim(), 'Kode disalin.');
-      wrap.append(copyBtn, pre);
-      container.appendChild(wrap);
-      continue;
-    }
-    const lines = seg.split('\n');
+  const segments = String(text || '').split(/```([a-zA-Z0-9_-]*)\n?([\s\S]*?)```/g);
+  for (let i = 0; i < segments.length; i += 3) {
+    const prose = segments[i] || '';
+    const lines = prose.split('\n');
     let listEl = null;
     for (const rawLine of lines) {
       const trimmed = rawLine.trim();
@@ -572,6 +808,27 @@ function formatMarkdownSafe(container, text) {
         appendInlineFormatted(p, trimmed);
         container.appendChild(p);
       }
+    }
+
+    if (i + 2 < segments.length) {
+      const lang = (segments[i + 1] || '').trim();
+      const codeTxt = (segments[i + 2] || '').trim();
+      const wrap = document.createElement('div');
+      wrap.className = 'md-code-wrap';
+      if (lang) {
+        const langTag = document.createElement('span');
+        langTag.className = 'md-code-lang';
+        langTag.textContent = lang;
+        wrap.appendChild(langTag);
+      }
+      const pre = document.createElement('pre');
+      appendCodeHighlighted(pre, codeTxt);
+      const copyBtn = document.createElement('button');
+      copyBtn.className = 'mini-btn md-code-copy';
+      copyBtn.textContent = 'Copy';
+      copyBtn.onclick = () => copyTextFeedback(codeTxt, 'Kode disalin.');
+      wrap.append(copyBtn, pre);
+      container.appendChild(wrap);
     }
   }
 }
@@ -615,17 +872,60 @@ function ensureKaraokeLoop() {
   }
 }
 
-function enterBar() {
-  mode = 'bar';
+const TAB_HEIGHTS = {
+  'tab-music': 416,
+  'tab-sys': 424,
+  'tab-apps': 378,
+  'tab-clip': 396,
+  'tab-shelf': 396,
+  'tab-tasks': 402,
+  'tab-ai': 428,
+};
+
+let barClosingTimer = null;
+function syncWindowFootprint(fsHide = false) {
+  const overlayOpen = Boolean(
+    (omniPalette && !omniPalette.classList.contains('hidden')) ||
+    (settingsDrawer && !settingsDrawer.classList.contains('hidden')) ||
+    (uiToast && !uiToast.classList.contains('hidden')) ||
+    mode === 'open'
+  );
+  const targetHeight = overlayOpen ? 524 : (mode === 'peek' ? 128 : 56);
+  ipcRenderer.send('set-island-footprint', {
+    fsHide: Boolean(fsHide && !overlayOpen),
+    height: targetHeight,
+  });
+}
+
+ipcRenderer.on('fs-edge-reveal', (_e, show) => {
+  shell.classList.toggle('fs-reveal', Boolean(show));
+});
+
+function enterBar(immediate = false) {
   if (peekTimer) {
     clearTimeout(peekTimer);
     peekTimer = null;
   }
+  if (mode === 'open' && !immediate && openView) {
+    playUiSound('close');
+    openView.classList.add('closing');
+    if (barClosingTimer) clearTimeout(barClosingTimer);
+    barClosingTimer = setTimeout(() => {
+      barClosingTimer = null;
+      openView.classList.remove('closing');
+      openView.style.transform = '';
+      enterBar(true);
+    }, 175);
+    return;
+  }
+  mode = 'bar';
   stopKaraokeLoop();
   pet.setPaused(true);
   shell.setAttribute('data-state', 'bar');
   handlePill.style.height = '';
   setInteractive(false);
+  sendUiPresence();
+  syncWindowFootprint(false);
 }
 
 function enterLyricBar() {
@@ -639,12 +939,48 @@ function enterLyricBar() {
   shell.setAttribute('data-state', 'lyric');
   handlePill.style.height = '';
   ensureKaraokeLoop();
+  sendUiPresence();
+  syncWindowFootprint(false);
+}
+
+let peekRemainingMs = 0;
+let peekDurationMs = 3600;
+let peekStartedAt = 0;
+let peekPaused = false;
+
+function schedulePeekFinish(ms) {
+  if (peekTimer) clearTimeout(peekTimer);
+  peekRemainingMs = Math.max(400, ms);
+  peekStartedAt = performance.now();
+  if (peekProgress) {
+    peekProgress.style.transition = 'none';
+    peekProgress.style.transform = `scaleX(${Math.max(0, Math.min(1, peekRemainingMs / peekDurationMs))})`;
+    void peekProgress.offsetWidth;
+    peekProgress.style.transition = `transform ${peekRemainingMs}ms linear`;
+    peekProgress.style.transform = 'scaleX(0)';
+  }
+  peekTimer = setTimeout(() => {
+    if (mode === 'peek') {
+      if (
+        miniLyricEnabled &&
+        lastState?.media?.active &&
+        lastState.media.is_playing &&
+        lastState.media.has_synced_lyrics
+      ) {
+        enterLyricBar();
+      } else {
+        enterBar(true);
+      }
+    }
+  }, peekRemainingMs);
 }
 
 function enterPeek(title, sub, coverUrl = '', durationMs = 3600) {
   if (mode === 'open') return;
   mode = 'peek';
   stopKaraokeLoop();
+  peekDurationMs = durationMs;
+  peekPaused = false;
   peekTitle.textContent = title;
   peekSub.textContent = sub;
   if (coverUrl) {
@@ -656,24 +992,45 @@ function enterPeek(title, sub, coverUrl = '', durationMs = 3600) {
     peekIcon.classList.remove('hidden');
   }
   shell.setAttribute('data-state', 'peek');
-  if (peekTimer) clearTimeout(peekTimer);
-  peekTimer = setTimeout(() => {
-    if (mode === 'peek') {
-      if (
-        miniLyricEnabled &&
-        lastState?.media?.active &&
-        lastState.media.is_playing &&
-        lastState.media.has_synced_lyrics
-      ) {
-        enterLyricBar();
-      } else {
-        enterBar();
-      }
-    }
-  }, durationMs);
+  schedulePeekFinish(durationMs);
+}
+
+peekView.addEventListener('pointerenter', () => {
+  if (mode !== 'peek' || peekPaused) return;
+  peekPaused = true;
+  if (peekTimer) {
+    clearTimeout(peekTimer);
+    peekTimer = null;
+  }
+  peekRemainingMs = Math.max(400, peekRemainingMs - (performance.now() - peekStartedAt));
+  if (peekProgress) {
+    peekProgress.style.transition = 'none';
+    peekProgress.style.transform = `scaleX(${Math.max(0, Math.min(1, peekRemainingMs / peekDurationMs))})`;
+  }
+});
+
+peekView.addEventListener('pointerleave', () => {
+  if (mode !== 'peek' || !peekPaused) return;
+  peekPaused = false;
+  schedulePeekFinish(peekRemainingMs);
+});
+
+function updateSegIndicator() {
+  if (!segTabs || !segIndicator) return;
+  const activeBtn = segTabs.querySelector('.seg-btn.active');
+  if (!activeBtn) return;
+  segIndicator.style.width = `${activeBtn.offsetWidth}px`;
+  segIndicator.style.transform = `translateX(${activeBtn.offsetLeft}px)`;
 }
 
 function enterOpen(tabId = null) {
+  if (barClosingTimer) {
+    clearTimeout(barClosingTimer);
+    barClosingTimer = null;
+  }
+  openView.classList.remove('closing');
+  openView.style.transform = '';
+  const wasClosed = mode !== 'open';
   mode = 'open';
   openedAt = performance.now();
   idleSinceMs = openedAt;
@@ -683,11 +1040,15 @@ function enterOpen(tabId = null) {
   }
   handlePill.style.height = '';
   shell.setAttribute('data-state', 'open');
+  if (wasClosed) playUiSound('open');
   pet.setPaused(false);
   ensureKaraokeLoop();
   setInteractive(true);
   ipcRenderer.send('focus-window');
-  if (tabId) activateTab(tabId);
+  activateTab(tabId || activeTabId);
+  sendUiPresence();
+  syncWindowFootprint(false);
+  requestAnimationFrame(updateSegIndicator);
   if (lastState) {
     requestAnimationFrame(() => {
       window.drawSparkline(sparkCpu, lastState.system.cpu.history || [], '#38bdf8', 100);
@@ -697,18 +1058,38 @@ function enterOpen(tabId = null) {
 }
 
 function activateTab(tabId) {
+  activeTabId = tabId;
+  openView.style.height = `${TAB_HEIGHTS[tabId] || 406}px`;
   document.querySelectorAll('.seg-btn').forEach((b) => {
-    b.classList.toggle('active', b.dataset.tab === tabId);
+    const active = b.dataset.tab === tabId;
+    b.classList.toggle('active', active);
+    b.setAttribute('aria-selected', active ? 'true' : 'false');
   });
   document.querySelectorAll('.tab-panel').forEach((p) => {
     p.classList.toggle('active', p.id === tabId);
   });
+  requestAnimationFrame(updateSegIndicator);
   if (tabId === 'tab-sys' && lastState) {
     requestAnimationFrame(() => {
       window.drawSparkline(sparkCpu, lastState.system.cpu.history || [], '#38bdf8', 100);
       window.drawSparkline(sparkNet, lastState.system.network.down_history || [], '#22d3ee', null);
     });
   }
+}
+
+if (segTabs) {
+  segTabs.addEventListener('keydown', (e) => {
+    if (e.key !== 'ArrowLeft' && e.key !== 'ArrowRight') return;
+    const btns = Array.from(segTabs.querySelectorAll('.seg-btn'));
+    const idx = btns.findIndex((b) => b.classList.contains('active'));
+    if (idx < 0) return;
+    e.preventDefault();
+    const nextIdx = e.key === 'ArrowRight'
+      ? (idx + 1) % btns.length
+      : (idx - 1 + btns.length) % btns.length;
+    activateTab(btns[nextIdx].dataset.tab);
+    btns[nextIdx].focus();
+  });
 }
 
 // ==================== CLICK & PULL-DOWN / PULL-UP GESTURES ====================
@@ -829,17 +1210,48 @@ closeHandle.addEventListener('pointerdown', (e) => {
 });
 closeHandle.addEventListener('pointermove', (e) => {
   if (closeDragStartY === null) return;
-  if (closeDragStartY - e.clientY >= 14) {
+  const pullUp = closeDragStartY - e.clientY;
+  if (pullUp > 2) {
+    const damp = Math.min(18, pullUp * 0.45);
+    const scaleY = Math.max(0.93, 1 - damp * 0.003);
+    openView.style.transform = `translateY(${-damp}px) scaleY(${scaleY})`;
+  }
+  if (pullUp >= 22) {
     closeDragStartY = null;
     enterBar();
   }
 });
 closeHandle.addEventListener('pointerup', (e) => {
-  if (closeDragStartY !== null && Math.abs(e.clientY - closeDragStartY) < 8) {
+  if (closeDragStartY === null) return;
+  const dy = Math.abs(e.clientY - closeDragStartY);
+  closeDragStartY = null;
+  openView.style.transform = '';
+  if (dy < 8) {
     enterBar();
   }
-  closeDragStartY = null;
 });
+closeHandle.addEventListener('pointercancel', () => {
+  closeDragStartY = null;
+  openView.style.transform = '';
+});
+
+handleBar.addEventListener('contextmenu', (e) => {
+  e.preventDefault();
+  e.stopPropagation();
+  ipcRenderer.send('handle-context-menu', {
+    pinned: isPinnedOpen,
+    presentation: Boolean((lastState?.settings || {}).presentation_mode),
+  });
+});
+
+if (btnPinOpen) {
+  btnPinOpen.addEventListener('click', (e) => {
+    e.stopPropagation();
+    isPinnedOpen = !isPinnedOpen;
+    btnPinOpen.classList.toggle('active', isPinnedOpen);
+    showToast(isPinnedOpen ? 'Notch dipin (tetap terbuka).' : 'Pin dilepas.', 1800);
+  });
+}
 
 // ==================== STRICT CLICK-THROUGH & EYE TRACKING ====================
 window.addEventListener('mousemove', (e) => {
@@ -888,6 +1300,7 @@ window.addEventListener('mouseleave', () => {
 window.addEventListener('mousedown', (e) => {
   if (
     mode === 'open' &&
+    !isPinnedOpen &&
     performance.now() - openedAt > 260 &&
     !openView.contains(e.target)
   ) {
@@ -898,6 +1311,7 @@ window.addEventListener('mousedown', (e) => {
 window.addEventListener('blur', () => {
   if (
     mode === 'open' &&
+    !isPinnedOpen &&
     performance.now() - openedAt > 350 &&
     (!mediaRecorder || mediaRecorder.state !== 'recording')
   ) {
@@ -907,7 +1321,12 @@ window.addEventListener('blur', () => {
 
 window.addEventListener('keydown', (e) => {
   if (e.key === 'Escape' && mode === 'open') {
-    enterBar();
+    const anyDrawer = !settingsDrawer.classList.contains('hidden') || !omniPalette.classList.contains('hidden');
+    if (anyDrawer) {
+      closeAllDrawers();
+    } else {
+      enterBar();
+    }
   }
 });
 
@@ -1066,6 +1485,81 @@ ipcRenderer.on('open-omni', () => {
   openOmniPalette();
 });
 
+ipcRenderer.on('toggle-pin-open', () => {
+  isPinnedOpen = !isPinnedOpen;
+  if (btnPinOpen) btnPinOpen.classList.toggle('active', isPinnedOpen);
+  if (isPinnedOpen && mode !== 'open') enterOpen();
+});
+
+ipcRenderer.on('toggle-presentation', async () => {
+  const nextVal = !Boolean((lastState?.settings || {}).presentation_mode);
+  await saveSettingsPatch({ presentation_mode: nextVal });
+  showToast(nextVal ? 'Mode Presentasi aktif.' : 'Mode Presentasi nonaktif.', 2000);
+});
+
+ipcRenderer.on('quick-mute-toggle', async () => {
+  await fetch(`${API_BASE}/api/system/volume`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ mute_toggle: true }),
+  });
+});
+
+async function runTrayBoost(triggerBtn = null) {
+  if (triggerBtn) triggerBtn.disabled = true;
+  try {
+    const res = await fetch(`${API_BASE}/api/system/action`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ action: 'tray_boost' }),
+    });
+    const out = await res.json();
+    const msg = out.ok ? (out.message || 'Tray Boost selesai.') : (out.error || 'Tray Boost gagal.');
+    setCaptionOverride(msg);
+    showToast(msg, 2600);
+    if (trayPanel && !trayPanel.classList.contains('hidden')) {
+      await loadTrayPanel();
+    }
+  } catch (err) {
+    showToast('Gagal menghubungi backend Tray Boost.', 2200);
+  } finally {
+    if (triggerBtn) triggerBtn.disabled = false;
+  }
+}
+
+ipcRenderer.on('quick-tray-boost', async () => {
+  await runTrayBoost();
+});
+
+ipcRenderer.on('open-skins-tab', () => {
+  enterOpen();
+  const sysBtn = document.querySelector('.seg-btn[data-tab="tab-sys"]');
+  if (sysBtn) sysBtn.click();
+  const themeTab = document.querySelector('[data-sys-sub="sys-sub-theme"]');
+  if (themeTab) themeTab.click();
+  const skinsSec = document.querySelector('[data-theme-sec="theme-sec-skins"]');
+  if (skinsSec) skinsSec.click();
+});
+
+ipcRenderer.on('skins-changed', () => {
+  loadDesktopSkinsPanel();
+});
+
+ipcRenderer.on('wallpaper-runtime-changed', () => {
+  loadWallpaperPanel();
+});
+
+ipcRenderer.on('wallpaper-error', (_event, msg) => {
+  showToast(msg || 'Video wallpaper bermasalah.', 2800);
+});
+
+ipcRenderer.on('open-settings-drawer', () => {
+  enterOpen();
+  omniPalette.classList.add('hidden');
+  settingsDrawer.classList.remove('hidden');
+  syncDrawerScrim();
+});
+
 // ==================== DRAG & DROP FILE SHELF ====================
 function extractDroppedPaths(fileList) {
   const paths = [];
@@ -1087,18 +1581,21 @@ function extractDroppedPaths(fileList) {
     if (mode !== 'open') enterOpen('tab-shelf');
     else activateTab('tab-shelf');
     openView.classList.add('drag-over');
+    if (dropOverlay) dropOverlay.classList.remove('hidden');
   });
 });
 
 window.addEventListener('dragleave', (e) => {
   if (e.relatedTarget === null) {
     openView.classList.remove('drag-over');
+    if (dropOverlay) dropOverlay.classList.add('hidden');
   }
 });
 
 window.addEventListener('drop', async (e) => {
   e.preventDefault();
   openView.classList.remove('drag-over');
+  if (dropOverlay) dropOverlay.classList.add('hidden');
   const paths = extractDroppedPaths(e.dataTransfer.files);
   if (paths.length === 0) return;
 
@@ -1149,9 +1646,28 @@ musicSeekTrack.addEventListener('pointerdown', (e) => {
 });
 
 musicSeekTrack.addEventListener('pointermove', (e) => {
+  const ratio = getSeekRatio(e.clientX);
+  const dur = Number(lastState?.media?.duration_sec) || 0;
+  if (musicSeekTooltip && dur > 0) {
+    musicSeekTooltip.textContent = formatSec(ratio * dur);
+    musicSeekTooltip.style.left = `${Math.round(ratio * 1000) / 10}%`;
+    musicSeekTooltip.classList.remove('hidden');
+  }
   if (!isSeeking) return;
-  previewSeekRatio(getSeekRatio(e.clientX));
+  previewSeekRatio(ratio);
 });
+
+musicSeekTrack.addEventListener('pointerleave', () => {
+  if (musicSeekTooltip) musicSeekTooltip.classList.add('hidden');
+});
+
+if (btnMusicTools && musicToolsRow) {
+  btnMusicTools.addEventListener('click', (e) => {
+    e.stopPropagation();
+    const isHidden = musicToolsRow.classList.toggle('hidden');
+    btnMusicTools.classList.toggle('active', !isHidden);
+  });
+}
 
 musicSeekTrack.addEventListener('pointerup', async (e) => {
   if (!isSeeking) return;
@@ -1188,6 +1704,10 @@ document.querySelectorAll('[data-sys-action]').forEach((btn) => {
   btn.addEventListener('click', async () => {
     const action = btn.dataset.sysAction;
     if (!action) return;
+    if (action === 'tray_boost') {
+      await runTrayBoost(btn);
+      return;
+    }
     const labels = {
       screenshot: 'Snipping Tool dibuka.',
       sound_settings: 'Pengaturan suara dibuka.',
@@ -1340,16 +1860,75 @@ aiInput.addEventListener('keydown', (e) => {
   if (e.key === 'Enter') sendAIPrompt();
 });
 
+if (btnAiClear) {
+  btnAiClear.addEventListener('click', () => {
+    aiResponse.replaceChildren();
+    const intro = appendChatBubble(
+      'assistant',
+      'Chat dibersihkan. Shortcut: Alt+Space (Chat) • Alt+K (Omni-Search) • Alt+Shift+Space (Suara).',
+    );
+    if (intro.copyBtn) intro.copyBtn.classList.add('hidden');
+    if (aiQuickPrompts) aiQuickPrompts.classList.remove('hidden');
+    playUiSound('click');
+  });
+}
+
+if (btnAiStop) {
+  btnAiStop.addEventListener('click', () => {
+    if (activeAiAbort) {
+      activeAiAbort.abort();
+      activeAiAbort = null;
+    }
+  });
+}
+
+if (btnChatScrollBottom && aiResponse) {
+  aiResponse.addEventListener('scroll', () => {
+    const gap = aiResponse.scrollHeight - aiResponse.scrollTop - aiResponse.clientHeight;
+    btnChatScrollBottom.classList.toggle('hidden', gap < 36);
+  });
+  btnChatScrollBottom.addEventListener('click', () => {
+    aiResponse.scrollTo({ top: aiResponse.scrollHeight, behavior: 'smooth' });
+  });
+}
+
+if (btnAiRetryOllama) {
+  btnAiRetryOllama.addEventListener('click', async () => {
+    btnAiRetryOllama.disabled = true;
+    try {
+      await fetch(`${API_BASE}/api/ai/model`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ model: '' }),
+      });
+      showToast('Memeriksa layanan Ollama...', 1800);
+    } finally {
+      btnAiRetryOllama.disabled = false;
+    }
+  });
+}
+
 async function sendAIPrompt(overridePrompt = null) {
   const prompt = (overridePrompt !== null ? overridePrompt : aiInput.value).trim();
   if (!prompt) return;
 
+  if (activeAiAbort) {
+    activeAiAbort.abort();
+  }
+  activeAiAbort = new AbortController();
+
+  if (aiQuickPrompts) aiQuickPrompts.classList.add('hidden');
   if (overridePrompt === null) aiInput.value = '';
   isThinking = true;
+  if (btnAiStop) btnAiStop.classList.remove('hidden');
   setCaptionOverride('Sedang berpikir...', 5000);
 
   appendChatBubble('user', prompt);
-  const assistantUi = appendChatBubble('assistant', 'Jarvis sedang memproses...');
+  const assistantUi = appendChatBubble('assistant', '');
+  const thinkingDots = document.createElement('div');
+  thinkingDots.className = 'thinking-dots';
+  thinkingDots.innerHTML = '<span></span><span></span><span></span>';
+  assistantUi.bodyEl.appendChild(thinkingDots);
   let streamedText = '';
   let finalAnswer = '';
   const toolNames = [];
@@ -1359,6 +1938,7 @@ async function sendAIPrompt(overridePrompt = null) {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ prompt }),
+      signal: activeAiAbort.signal,
     });
     if (!res.ok || !res.body) {
       throw new Error(`HTTP ${res.status}`);
@@ -1419,70 +1999,297 @@ async function sendAIPrompt(overridePrompt = null) {
     if (assistantUi.copyBtn) assistantUi.copyBtn.classList.remove('hidden');
     aiResponse.scrollTop = aiResponse.scrollHeight;
     isThinking = false;
+    activeAiAbort = null;
+    if (btnAiStop) btnAiStop.classList.add('hidden');
     setCaptionOverride('Selesai!');
     if (ttsEnabled && finalAnswer) {
       await speakResponse(finalAnswer);
     }
+  } catch (err) {
+    isThinking = false;
+    activeAiAbort = null;
+    if (btnAiStop) btnAiStop.classList.add('hidden');
+    if (err && err.name === 'AbortError') {
+      formatMarkdownSafe(assistantUi.bodyEl, streamedText || '*Dihentikan oleh pengguna.*');
+      if (assistantUi.copyBtn) assistantUi.copyBtn.classList.remove('hidden');
+    } else {
+      assistantUi.bodyEl.textContent = 'Gagal menghubungi backend Cyber Island.';
+    }
+  }
+}
+
+let voiceSession = null;
+
+function encodeWav16k(floatChunks, inputSampleRate) {
+  let totalLen = 0;
+  for (const ch of floatChunks) totalLen += ch.length;
+  if (totalLen === 0) return null;
+
+  const merged = new Float32Array(totalLen);
+  let offset = 0;
+  for (const ch of floatChunks) {
+    merged.set(ch, offset);
+    offset += ch.length;
+  }
+
+  const targetRate = 16000;
+  let mono16k = merged;
+  if (inputSampleRate !== targetRate && totalLen > 1) {
+    const ratio = inputSampleRate / targetRate;
+    const outLen = Math.max(1, Math.floor(totalLen / ratio));
+    mono16k = new Float32Array(outLen);
+    for (let i = 0; i < outLen; i++) {
+      const srcIdx = i * ratio;
+      const idx0 = Math.floor(srcIdx);
+      const idx1 = Math.min(totalLen - 1, idx0 + 1);
+      const frac = srcIdx - idx0;
+      mono16k[i] = merged[idx0] * (1 - frac) + merged[idx1] * frac;
+    }
+  }
+
+  const dataBytes = mono16k.length * 2;
+  const buf = new ArrayBuffer(44 + dataBytes);
+  const view = new DataView(buf);
+  const writeStr = (pos, s) => {
+    for (let i = 0; i < s.length; i++) view.setUint8(pos + i, s.charCodeAt(i));
+  };
+
+  writeStr(0, 'RIFF');
+  view.setUint32(4, 36 + dataBytes, true);
+  writeStr(8, 'WAVE');
+  writeStr(12, 'fmt ');
+  view.setUint32(16, 16, true);
+  view.setUint16(20, 1, true);
+  view.setUint16(22, 1, true);
+  view.setUint32(24, targetRate, true);
+  view.setUint32(28, targetRate * 2, true);
+  view.setUint16(32, 2, true);
+  view.setUint16(34, 16, true);
+  writeStr(36, 'data');
+  view.setUint32(40, dataBytes, true);
+
+  let p = 44;
+  for (let i = 0; i < mono16k.length; i++) {
+    const s = Math.max(-1, Math.min(1, mono16k[i]));
+    view.setInt16(p, s < 0 ? s * 0x8000 : s * 0x7fff, true);
+    p += 2;
+  }
+  return new Blob([buf], { type: 'audio/wav' });
+}
+
+async function refreshMicDevices(selectedId = '') {
+  if (!setMicDevice || !navigator.mediaDevices?.enumerateDevices) return;
+  try {
+    const devices = await navigator.mediaDevices.enumerateDevices();
+    const inputs = devices.filter((d) => d.kind === 'audioinput');
+    const prev = selectedId || setMicDevice.value || '';
+    setMicDevice.replaceChildren();
+    const defOpt = document.createElement('option');
+    defOpt.value = '';
+    defOpt.textContent = 'Default Sistem';
+    setMicDevice.appendChild(defOpt);
+    inputs.forEach((d, idx) => {
+      const opt = document.createElement('option');
+      opt.value = d.deviceId;
+      opt.textContent = d.label || `Mikrofon ${idx + 1}`;
+      setMicDevice.appendChild(opt);
+    });
+    if (prev && inputs.some((d) => d.deviceId === prev)) {
+      setMicDevice.value = prev;
+    }
+  } catch {
+    // Ignore device enumeration errors
+  }
+}
+
+async function stopVoiceCapture(cancel = false) {
+  if (!voiceSession) return;
+  const sess = voiceSession;
+  voiceSession = null;
+  mediaRecorder = null;
+
+  if (sess.timerId) clearInterval(sess.timerId);
+  if (sess.maxTimerId) clearTimeout(sess.maxTimerId);
+  if (sess.rafId) cancelAnimationFrame(sess.rafId);
+
+  try { sess.processor?.disconnect(); } catch {}
+  try { sess.source?.disconnect(); } catch {}
+  try { sess.stream?.getTracks().forEach((t) => t.stop()); } catch {}
+  try { await sess.ctx?.close(); } catch {}
+
+  aiMicBtn.classList.remove('recording');
+  if (openView) openView.classList.remove('state-listening');
+  playUiSound('mic_off');
+  pet.setAudioLevel(0);
+  voiceLevelBars.forEach((b) => { b.style.height = '4px'; });
+
+  if (cancel) {
+    if (voiceLiveHud) voiceLiveHud.classList.add('hidden');
+    setCaptionOverride('Rekaman suara dibatalkan.', 1800);
+    return;
+  }
+
+  const wavBlob = encodeWav16k(sess.pcmChunks, sess.sampleRate);
+  if (!wavBlob || wavBlob.size < 1800) {
+    if (voiceLiveHud) voiceLiveHud.classList.add('hidden');
+    showToast('Suara terlalu singkat.', 2000);
+    return;
+  }
+
+  if (voiceRecLabel) voiceRecLabel.textContent = 'Mengenali suara (Whisper)...';
+  isThinking = true;
+  setCaptionOverride('Mengenali suara...', 4500);
+
+  const form = new FormData();
+  form.append('file', wavBlob, 'voice.wav');
+  const langVal = (lastState?.settings || {}).whisper_language || 'id';
+  form.append('language', langVal);
+
+  try {
+    const res = await fetch(`${API_BASE}/api/voice/transcribe`, {
+      method: 'POST',
+      body: form,
+    });
+    const data = await res.json();
+    isThinking = false;
+    if (voiceLiveHud) voiceLiveHud.classList.add('hidden');
+    if (data.text) {
+      if (data.elapsed_ms) {
+        showToast(`Whisper ${(data.elapsed_ms / 1000).toFixed(1)}s`, 1500);
+      }
+      aiInput.value = data.text;
+      await sendAIPrompt(data.text);
+    } else {
+      const msg = data.warning || data.error || 'Suara tidak terdengar jelas, coba dekatkan mikrofon.';
+      showToast(msg, 3200);
+      appendChatBubble('assistant', msg);
+    }
   } catch {
     isThinking = false;
-    assistantUi.bodyEl.textContent = 'Gagal menghubungi backend Cyber Island.';
+    if (voiceLiveHud) voiceLiveHud.classList.add('hidden');
+    showToast('Gagal memproses audio Whisper.', 2600);
   }
 }
 
 aiMicBtn.addEventListener('click', () => {
-  if (mediaRecorder && mediaRecorder.state === 'recording') {
-    mediaRecorder.stop();
+  if (voiceSession) {
+    stopVoiceCapture(false);
   } else {
     startVoiceRecording();
   }
 });
 
-async function startVoiceRecording() {
-  try {
-    const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
-    recordedChunks = [];
-    mediaRecorder = new MediaRecorder(stream);
+if (btnVoiceStop) {
+  btnVoiceStop.addEventListener('click', () => stopVoiceCapture(false));
+}
+if (btnVoiceCancel) {
+  btnVoiceCancel.addEventListener('click', () => stopVoiceCapture(true));
+}
 
-    mediaRecorder.ondataavailable = (ev) => {
-      if (ev.data.size > 0) recordedChunks.push(ev.data);
+async function startVoiceRecording() {
+  if (voiceSession) return;
+  try {
+    stopActiveAudio();
+    const cfg = lastState?.settings || {};
+    const audioConstraints = {
+      echoCancellation: true,
+      noiseSuppression: true,
+      autoGainControl: true,
+      channelCount: 1,
+    };
+    if (cfg.mic_device_id) {
+      audioConstraints.deviceId = { ideal: cfg.mic_device_id };
+    }
+    const stream = await navigator.mediaDevices.getUserMedia({ audio: audioConstraints });
+    refreshMicDevices(cfg.mic_device_id || '');
+
+    const ctx = new AudioContext();
+    const source = ctx.createMediaStreamSource(stream);
+    const analyser = ctx.createAnalyser();
+    analyser.fftSize = 128;
+    const processor = ctx.createScriptProcessor(4096, 1, 1);
+
+    const pcmChunks = [];
+    let speechDetected = false;
+    let lastSpeechAt = performance.now();
+    const startedAt = performance.now();
+    const autoStopEnabled = cfg.voice_auto_stop !== false;
+
+    const sess = {
+      stream,
+      ctx,
+      source,
+      analyser,
+      processor,
+      pcmChunks,
+      sampleRate: ctx.sampleRate || 48000,
+      timerId: null,
+      maxTimerId: null,
+      rafId: null,
+    };
+    voiceSession = sess;
+    mediaRecorder = {
+      state: 'recording',
+      stop: () => stopVoiceCapture(false),
     };
 
-    mediaRecorder.onstop = async () => {
-      stream.getTracks().forEach((t) => t.stop());
-      aiMicBtn.classList.remove('recording');
-      const blob = new Blob(recordedChunks, { type: 'audio/webm' });
-      if (blob.size < 300) return;
-
-      isThinking = true;
-      aiResponse.textContent = 'Mengenali suara dengan Faster-Whisper...';
-      setCaptionOverride('Mengenali suara...', 4000);
-
-      const form = new FormData();
-      form.append('file', blob, 'voice.webm');
-      try {
-        const res = await fetch(`${API_BASE}/api/voice/transcribe`, {
-          method: 'POST',
-          body: form,
-        });
-        const data = await res.json();
-        isThinking = false;
-        if (data.text) {
-          aiInput.value = data.text;
-          await sendAIPrompt(data.text);
-        } else {
-          aiResponse.textContent = 'Suara tidak terdengar jelas, silakan coba lagi.';
-        }
-      } catch {
-        isThinking = false;
-        aiResponse.textContent = 'Gagal memproses audio Faster-Whisper.';
+    processor.onaudioprocess = (ev) => {
+      if (voiceSession !== sess) return;
+      const input = ev.inputBuffer.getChannelData(0);
+      pcmChunks.push(new Float32Array(input));
+      let sum = 0;
+      for (let i = 0; i < input.length; i++) sum += input[i] * input[i];
+      const rms = Math.sqrt(sum / input.length);
+      const now = performance.now();
+      if (rms > 0.018) {
+        speechDetected = true;
+        lastSpeechAt = now;
+      } else if (autoStopEnabled && speechDetected && now - lastSpeechAt > 1050 && now - startedAt > 750) {
+        stopVoiceCapture(false);
       }
     };
 
-    mediaRecorder.start();
+    source.connect(analyser);
+    source.connect(processor);
+    processor.connect(ctx.destination);
+
     aiMicBtn.classList.add('recording');
+    if (openView) openView.classList.add('state-listening');
+    playUiSound('mic_on');
+    if (voiceLiveHud) voiceLiveHud.classList.remove('hidden');
+    if (voiceRecTimer) voiceRecTimer.textContent = '0:00';
+    if (voiceRecLabel) voiceRecLabel.textContent = 'Mendengarkan (bicara jelas)...';
     setCaptionOverride('Mendengarkan suara...', 6000);
+
+    sess.timerId = setInterval(() => {
+      if (voiceSession !== sess) return;
+      const sec = Math.floor((performance.now() - startedAt) / 1000);
+      if (voiceRecTimer) voiceRecTimer.textContent = formatSec(sec);
+    }, 250);
+
+    sess.maxTimerId = setTimeout(() => {
+      if (voiceSession === sess) stopVoiceCapture(false);
+    }, 25000);
+
+    const freqData = new Uint8Array(analyser.frequencyBinCount);
+    const pumpMeter = () => {
+      if (voiceSession !== sess) return;
+      analyser.getByteFrequencyData(freqData);
+      let avg = 0;
+      voiceLevelBars.forEach((bar, idx) => {
+        const v = freqData[Math.min(freqData.length - 1, idx * 2)] || 0;
+        avg += v;
+        const h = Math.max(3, Math.min(16, Math.round(3 + (v / 255) * 13)));
+        bar.style.height = `${h}px`;
+      });
+      pet.setAudioLevel(Math.min(1, (avg / Math.max(1, voiceLevelBars.length)) / 90));
+      sess.rafId = requestAnimationFrame(pumpMeter);
+    };
+    sess.rafId = requestAnimationFrame(pumpMeter);
   } catch {
-    aiResponse.textContent = 'Akses mikrofon ditolak atau tidak tersedia.';
+    voiceSession = null;
+    mediaRecorder = null;
+    showToast('Akses mikrofon ditolak atau tidak tersedia.', 3000);
   }
 }
 
@@ -1566,16 +2373,46 @@ async function speakResponse(text) {
 }
 
 // ==================== WEBSOCKET RENDERERS ====================
+function setWsStatus(stateName, label) {
+  if (!wsStatusDot) return;
+  wsStatusDot.className = `ws-dot ${stateName}`;
+  wsStatusDot.title = label;
+}
+
+let activeWs = null;
+function sendUiPresence() {
+  if (activeWs && activeWs.readyState === WebSocket.OPEN) {
+    try {
+      activeWs.send(JSON.stringify({ type: 'ui_state', mode, tab: activeTabId }));
+    } catch {
+      // Ignore transient WS send error
+    }
+  }
+}
+
 function connectWS() {
+  setWsStatus('connecting', 'Menghubungkan ke backend...');
   const ws = new WebSocket(WS_URL);
+  activeWs = ws;
+  ws.onopen = () => {
+    setWsStatus('live', 'Backend terhubung (Live)');
+    sendUiPresence();
+  };
   ws.onmessage = (ev) => {
+    setWsStatus('live', 'Backend terhubung (Live)');
     try {
       updateUI(JSON.parse(ev.data));
     } catch (err) {
       console.error(err);
     }
   };
-  ws.onclose = () => setTimeout(connectWS, 1500);
+  ws.onerror = () => {
+    setWsStatus('offline', 'Koneksi backend bermasalah');
+  };
+  ws.onclose = () => {
+    setWsStatus('connecting', 'Menyambungkan ulang ke backend...');
+    setTimeout(connectWS, 1500);
+  };
 }
 
 function renderApps(apps) {
@@ -1596,6 +2433,8 @@ function renderApps(apps) {
 
     const top = document.createElement('div');
     top.className = 'app-row-top';
+
+    const avatar = makeAppAvatar(app.app_name);
 
     const main = document.createElement('div');
     main.className = 'row-main';
@@ -1622,7 +2461,7 @@ function renderApps(apps) {
       enterBar();
     };
 
-    top.append(main, btn);
+    top.append(avatar, main, btn);
 
     const extra = document.createElement('div');
     extra.className = 'app-row-extra';
@@ -1650,6 +2489,7 @@ function renderApps(apps) {
     opSlider.max = '100';
     opSlider.value = String(app.opacity || 100);
     opSlider.className = 'win-opacity-slider';
+    syncRangeFill(opSlider);
     opSlider.onmousedown = () => { isDraggingWinOpacity = true; };
     opSlider.onmouseup = () => { isDraggingWinOpacity = false; };
     opSlider.oninput = () => { opLbl.textContent = `Opacity ${opSlider.value}%`; };
@@ -1668,36 +2508,101 @@ function renderApps(apps) {
   }
 }
 
+function makeSvgIcon(pathD) {
+  const s = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+  s.setAttribute('viewBox', '0 0 24 24');
+  s.setAttribute('width', '12');
+  s.setAttribute('height', '12');
+  s.setAttribute('fill', 'none');
+  s.setAttribute('stroke', 'currentColor');
+  s.setAttribute('stroke-width', '1.9');
+  s.setAttribute('stroke-linecap', 'round');
+  s.setAttribute('stroke-linejoin', 'round');
+  s.innerHTML = pathD;
+  return s;
+}
+
+if (clipSearchInput) {
+  clipSearchInput.addEventListener('input', () => {
+    clipSearchQuery = clipSearchInput.value.trim().toLowerCase();
+    lastClipSignature = '';
+    if (lastState?.clipboard) renderClipboard(lastState.clipboard);
+  });
+}
+
+document.querySelectorAll('[data-clip-filter]').forEach((btn) => {
+  btn.addEventListener('click', () => {
+    clipFilterMode = btn.dataset.clipFilter || 'all';
+    document.querySelectorAll('[data-clip-filter]').forEach((b) => b.classList.toggle('active', b === btn));
+    lastClipSignature = '';
+    if (lastState?.clipboard) renderClipboard(lastState.clipboard);
+  });
+});
+
 function renderClipboard(clips) {
-  const sig = JSON.stringify(clips);
+  const sig = JSON.stringify([clips, clipSearchQuery, clipFilterMode, Array.from(hiddenDeletedIds)]);
   if (sig === lastClipSignature) return;
   lastClipSignature = sig;
 
   clipboardList.replaceChildren();
-  if (!clips || clips.length === 0) {
-    const empty = document.createElement('div');
-    empty.className = 'empty-hint';
-    empty.textContent = 'Belum ada riwayat copy teks.';
-    clipboardList.appendChild(empty);
+  const visible = (clips || []).filter((it) => {
+    if (hiddenDeletedIds.has(`clip:${it.id}`)) return false;
+    if (clipFilterMode === 'pinned' && !it.pinned) return false;
+    if (clipFilterMode === 'secret' && !it.is_secret) return false;
+    if (clipSearchQuery) {
+      const hay = `${it.preview || ''} ${it.text || ''}`.toLowerCase();
+      if (!hay.includes(clipSearchQuery)) return false;
+    }
+    return true;
+  });
+
+  if (visible.length === 0) {
+    renderEmptyState(clipboardList, clipSearchQuery ? 'Tidak ada klip cocok.' : 'Belum ada riwayat copy teks.');
     return;
   }
 
-  for (const item of clips) {
+  for (const item of visible) {
     const row = document.createElement('div');
     row.className = `row-card ${item.is_secret ? 'clip-secret-card' : ''}`;
+
+    const rawText = String(item.text || '').trim();
+    const isHexColor = !item.is_secret && /^(#[0-9a-fA-F]{3,8}|rgba?\([^)]+\))$/.test(rawText);
+    const isUrl = !item.is_secret && /^https?:\/\/\S+$/i.test(rawText);
+    const isCode = !item.is_secret && !isUrl && /[{};=>]|^\s*(def |const |let |import |function |SELECT )/m.test(rawText);
+
+    if (isHexColor) {
+      const sw = document.createElement('span');
+      sw.className = 'clip-swatch';
+      sw.style.background = rawText;
+      row.appendChild(sw);
+    }
 
     const main = document.createElement('div');
     main.className = 'row-main';
 
     const title = document.createElement('div');
-    title.className = 'row-title';
-    title.textContent = `${item.pinned ? '[Pin] ' : ''}${item.preview}`;
+    title.className = `row-title ${isCode ? 'clip-code-title' : ''}`;
+    title.textContent = `${item.pinned ? '★ ' : ''}${item.preview}`;
+    if (!item.is_secret && rawText.length > 40) {
+      title.dataset.tip = rawText.slice(0, 110);
+    }
 
     const sub = document.createElement('div');
     sub.className = 'row-sub';
-    sub.textContent = item.is_secret
-      ? `${item.time} • Dilindungi (${item.secret_label || 'Secret'})`
-      : `${item.time} • ${item.length} karakter`;
+    if (isUrl) {
+      const linkTag = document.createElement('span');
+      linkTag.className = 'clip-url-tag';
+      linkTag.textContent = 'LINK ↗';
+      linkTag.onclick = (e) => {
+        e.stopPropagation();
+        ipcRenderer.send('open-external', rawText);
+      };
+      sub.append(linkTag, document.createTextNode(` ${item.time} • ${item.length} kar`));
+    } else {
+      sub.textContent = item.is_secret
+        ? `${item.time} • Dilindungi (${item.secret_label || 'Secret'})`
+        : `${item.time} • ${isCode ? 'Kode • ' : ''}${item.length} kar`;
+    }
 
     main.append(title, sub);
 
@@ -1705,8 +2610,9 @@ function renderClipboard(clips) {
     actions.className = 'row-actions';
 
     const copyBtn = document.createElement('button');
-    copyBtn.className = 'mini-btn';
-    copyBtn.textContent = 'Copy';
+    copyBtn.className = 'mini-btn icon-act-btn';
+    copyBtn.dataset.tip = 'Salin';
+    copyBtn.appendChild(makeSvgIcon('<rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/>'));
     copyBtn.onclick = () => {
       ipcRenderer.send('copy-text', item.text);
       fetch(`${API_BASE}/api/clipboard/copy`, {
@@ -1714,22 +2620,40 @@ function renderClipboard(clips) {
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ id: item.id }),
       });
+      playUiSound('click');
       setCaptionOverride('Teks disalin ulang.');
     };
 
     const delBtn = document.createElement('button');
-    delBtn.className = 'mini-btn';
-    delBtn.textContent = '×';
+    delBtn.className = 'mini-btn icon-act-btn sec-act';
+    delBtn.dataset.tip = 'Hapus';
+    delBtn.appendChild(makeTrashSvg());
     delBtn.onclick = () => {
-      fetch(`${API_BASE}/api/clipboard/${encodeURIComponent(item.id)}`, { method: 'DELETE' });
+      const key = `clip:${item.id}`;
+      hiddenDeletedIds.add(key);
+      lastClipSignature = '';
+      renderClipboard(lastState?.clipboard || []);
+      showUndoToast(
+        'Klip dihapus.',
+        () => {
+          hiddenDeletedIds.delete(key);
+          lastClipSignature = '';
+          renderClipboard(lastState?.clipboard || []);
+        },
+        () => {
+          hiddenDeletedIds.delete(key);
+          fetch(`${API_BASE}/api/clipboard/${encodeURIComponent(item.id)}`, { method: 'DELETE' });
+        },
+      );
     };
 
     if (item.is_secret) {
       actions.append(copyBtn, delBtn);
     } else {
       const pinBtn = document.createElement('button');
-      pinBtn.className = `mini-btn ${item.pinned ? 'active' : ''}`;
-      pinBtn.textContent = 'Pin';
+      pinBtn.className = `mini-btn icon-act-btn sec-act ${item.pinned ? 'active' : ''}`;
+      pinBtn.dataset.tip = item.pinned ? 'Lepas Pin' : 'Pin';
+      pinBtn.appendChild(makeSvgIcon('<path d="M12 17v5"/><path d="M9 10.76a2 2 0 0 1-1.11 1.79l-1.78.9A2 2 0 0 0 5 15.24V16h14v-.76a2 2 0 0 0-1.11-1.79l-1.78-.9A2 2 0 0 1 15 10.76V7a1 1 0 0 1 1-1 2 2 0 0 0 0-4H8a2 2 0 0 0 0 4 1 1 0 0 1 1 1Z"/>'));
       pinBtn.onclick = () => {
         fetch(`${API_BASE}/api/clipboard/pin`, {
           method: 'POST',
@@ -1739,7 +2663,8 @@ function renderClipboard(clips) {
       };
 
       const aiBtn = document.createElement('button');
-      aiBtn.className = 'mini-btn';
+      aiBtn.className = 'mini-btn sec-act';
+      aiBtn.dataset.tip = 'Tanya Jarvis';
       aiBtn.textContent = 'AI';
       aiBtn.onclick = () => {
         activateTab('tab-ai');
@@ -1755,20 +2680,24 @@ function renderClipboard(clips) {
 }
 
 function renderShelf(items) {
-  const sig = JSON.stringify(items);
+  const sig = JSON.stringify([items, Array.from(hiddenDeletedIds)]);
   if (sig === lastShelfSignature) return;
   lastShelfSignature = sig;
 
+  const visible = (items || []).filter((it) => !hiddenDeletedIds.has(`shelf:${it.id}`));
+  if (cntShelf) {
+    cntShelf.textContent = String(visible.length);
+    cntShelf.classList.toggle('hidden', visible.length === 0);
+  }
+
   shelfList.replaceChildren();
-  if (!items || items.length === 0) {
-    const empty = document.createElement('div');
-    empty.className = 'empty-hint';
-    empty.textContent = 'Shelf masih kosong.';
-    shelfList.appendChild(empty);
+  if (visible.length === 0) {
+    renderEmptyState(shelfList, 'Shelf masih kosong.');
     return;
   }
 
-  for (const item of items) {
+  const imgExts = new Set(['PNG', 'JPG', 'JPEG', 'WEBP', 'GIF', 'BMP']);
+  for (const item of visible) {
     const row = document.createElement('div');
     row.className = 'row-card';
     row.draggable = Boolean(item.exists);
@@ -1780,6 +2709,16 @@ function renderShelf(items) {
     const ext = document.createElement('span');
     ext.className = 'ext-pill';
     ext.textContent = item.ext;
+
+    let leadBadge = ext;
+    if (item.exists && imgExts.has(String(item.ext || '').toUpperCase())) {
+      const thumb = document.createElement('img');
+      thumb.className = 'shelf-thumb';
+      thumb.src = `${API_BASE}/api/shelf/thumb/${encodeURIComponent(item.id)}`;
+      thumb.alt = item.name;
+      thumb.onerror = () => thumb.replaceWith(ext);
+      leadBadge = thumb;
+    }
 
     const main = document.createElement('div');
     main.className = 'row-main';
@@ -1798,8 +2737,9 @@ function renderShelf(items) {
     actions.className = 'row-actions';
 
     const openBtn = document.createElement('button');
-    openBtn.className = 'mini-btn';
-    openBtn.textContent = 'Buka';
+    openBtn.className = 'mini-btn icon-act-btn';
+    openBtn.dataset.tip = 'Buka File';
+    openBtn.appendChild(makeSvgIcon('<path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/>'));
     openBtn.onclick = () => {
       fetch(`${API_BASE}/api/shelf/open`, {
         method: 'POST',
@@ -1810,8 +2750,9 @@ function renderShelf(items) {
     };
 
     const revealBtn = document.createElement('button');
-    revealBtn.className = 'mini-btn';
-    revealBtn.textContent = 'Folder';
+    revealBtn.className = 'mini-btn icon-act-btn sec-act';
+    revealBtn.dataset.tip = 'Buka Folder';
+    revealBtn.appendChild(makeSvgIcon('<path d="M20 20a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-7.9a2 2 0 0 1-1.69-.9L9.6 3.9A2 2 0 0 0 7.93 3H4a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2Z"/>'));
     revealBtn.onclick = () => {
       fetch(`${API_BASE}/api/shelf/reveal`, {
         method: 'POST',
@@ -1822,25 +2763,41 @@ function renderShelf(items) {
     };
 
     const delBtn = document.createElement('button');
-    delBtn.className = 'mini-btn';
-    delBtn.textContent = '×';
+    delBtn.className = 'mini-btn icon-act-btn sec-act';
+    delBtn.dataset.tip = 'Hapus dari Shelf';
+    delBtn.appendChild(makeTrashSvg());
     delBtn.onclick = () => {
-      fetch(`${API_BASE}/api/shelf/${encodeURIComponent(item.id)}`, { method: 'DELETE' });
+      const key = `shelf:${item.id}`;
+      hiddenDeletedIds.add(key);
+      lastShelfSignature = '';
+      renderShelf(lastState?.shelf || []);
+      showUndoToast(
+        'File dihapus dari Shelf.',
+        () => {
+          hiddenDeletedIds.delete(key);
+          lastShelfSignature = '';
+          renderShelf(lastState?.shelf || []);
+        },
+        () => {
+          hiddenDeletedIds.delete(key);
+          fetch(`${API_BASE}/api/shelf/${encodeURIComponent(item.id)}`, { method: 'DELETE' });
+        },
+      );
     };
 
     const canRag = ['PDF', 'MD', 'TXT', 'PY', 'JS', 'TS', 'JSON', 'CSV'].includes(item.ext);
     if (item.exists) {
       const smartBtn = document.createElement('button');
-      smartBtn.className = 'mini-btn';
+      smartBtn.className = 'mini-btn sec-act';
       smartBtn.textContent = 'Aksi';
-      smartBtn.title = 'Smart Actions (Kompres, OCR, Whisper, QR)';
+      smartBtn.dataset.tip = 'Smart Actions (Kompres, OCR, Whisper, QR)';
       smartBtn.onclick = () => inspectDropZone(item.path, '');
       actions.append(openBtn, revealBtn, smartBtn);
       if (canRag) {
         const ragBtn = document.createElement('button');
-        ragBtn.className = 'mini-btn';
+        ragBtn.className = 'mini-btn sec-act';
         ragBtn.textContent = 'RAG';
-        ragBtn.title = 'Indeks dokumen untuk tanya jawab AI lokal';
+        ragBtn.dataset.tip = 'Indeks dokumen untuk AI lokal';
         ragBtn.onclick = async () => {
           setCaptionOverride(`Mengindeks ${item.name}...`, 2500);
           const r = await fetch(`${API_BASE}/api/rag/index`, {
@@ -1858,7 +2815,7 @@ function renderShelf(items) {
     } else {
       actions.append(openBtn, revealBtn, delBtn);
     }
-    row.append(ext, main, actions);
+    row.append(leadBadge, main, actions);
     shelfList.appendChild(row);
   }
 }
@@ -1870,10 +2827,7 @@ function renderRagDocs(docs) {
 
   ragDocsStrip.replaceChildren();
   if (!docs || docs.length === 0) {
-    const empty = document.createElement('div');
-    empty.className = 'empty-hint compact';
-    empty.textContent = 'Klik tombol RAG di file PDF/MD/TXT untuk indeks.';
-    ragDocsStrip.appendChild(empty);
+    renderEmptyState(ragDocsStrip, 'Klik tombol RAG di file PDF/MD/TXT untuk indeks.');
     return;
   }
 
@@ -1930,10 +2884,7 @@ function renderAudioMixer(sessions) {
 
   appMixerList.replaceChildren();
   if (!sessions || sessions.length === 0) {
-    const empty = document.createElement('div');
-    empty.className = 'empty-hint compact';
-    empty.textContent = 'Belum ada aplikasi memutar audio.';
-    appMixerList.appendChild(empty);
+    renderEmptyState(appMixerList, 'Belum ada aplikasi memutar audio.');
     return;
   }
 
@@ -1941,10 +2892,15 @@ function renderAudioMixer(sessions) {
     const row = document.createElement('div');
     row.className = 'mixer-row';
 
+    const avatar = makeAppAvatar(s.app_name);
+    avatar.style.width = '20px';
+    avatar.style.height = '20px';
+    avatar.style.fontSize = '9.5px';
+
     const nameEl = document.createElement('span');
     nameEl.className = 'mixer-name';
     nameEl.textContent = s.app_name;
-    nameEl.title = s.process;
+    nameEl.dataset.tip = s.process;
 
     const muteBtn = document.createElement('button');
     muteBtn.className = `mini-btn ${s.muted ? 'active' : ''}`;
@@ -1964,6 +2920,7 @@ function renderAudioMixer(sessions) {
     slider.max = '100';
     slider.value = String(s.level);
     slider.className = 'mixer-slider';
+    syncRangeFill(slider);
 
     const valEl = document.createElement('span');
     valEl.className = 'mixer-val';
@@ -1973,11 +2930,13 @@ function renderAudioMixer(sessions) {
     slider.addEventListener('mouseup', () => { isDraggingAppVol = false; });
     slider.addEventListener('input', () => {
       valEl.textContent = `${slider.value}%`;
+      syncRangeFill(slider);
     });
     slider.addEventListener('change', async () => {
       isDraggingAppVol = false;
       const lvl = Number(slider.value);
       valEl.textContent = `${lvl}%`;
+      syncRangeFill(slider);
       await fetch(`${API_BASE}/api/system/app-volume`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
@@ -1986,7 +2945,7 @@ function renderAudioMixer(sessions) {
       lastMixerSignature = '';
     });
 
-    row.append(nameEl, muteBtn, slider, valEl);
+    row.append(avatar, nameEl, muteBtn, slider, valEl);
     appMixerList.appendChild(row);
   }
 }
@@ -2013,21 +2972,57 @@ function renderPetProfile(profile) {
   });
 }
 
+document.querySelectorAll('[data-todo-filter]').forEach((btn) => {
+  btn.addEventListener('click', () => {
+    todoFilterMode = btn.dataset.todoFilter || 'all';
+    document.querySelectorAll('[data-todo-filter]').forEach((b) => b.classList.toggle('active', b === btn));
+    lastTodosSignature = '';
+    if (lastState?.todos) renderTodos(lastState.todos);
+  });
+});
+
+if (btnTodoClearDone) {
+  btnTodoClearDone.addEventListener('click', async () => {
+    const res = await fetch(`${API_BASE}/api/todos/clear-completed`, { method: 'POST' });
+    if (res.ok) {
+      const out = await res.json();
+      lastTodosSignature = '';
+      if (out.items) renderTodos(out.items);
+      showToast(`${out.removed || 0} tugas selesai dibersihkan.`, 2000);
+    }
+  });
+}
+
 function renderTodos(items) {
-  const sig = JSON.stringify(items || []);
+  const sig = JSON.stringify([items || [], todoFilterMode, Array.from(hiddenDeletedIds)]);
   if (sig === lastTodosSignature) return;
   lastTodosSignature = sig;
 
+  const allItems = (items || []).filter((it) => !hiddenDeletedIds.has(`todo:${it.id}`));
+  const pendingCount = allItems.filter((it) => !it.done).length;
+  const doneCount = allItems.filter((it) => it.done).length;
+
+  if (cntTodo) {
+    cntTodo.textContent = String(pendingCount);
+    cntTodo.classList.toggle('hidden', pendingCount === 0);
+  }
+  if (btnTodoClearDone) {
+    btnTodoClearDone.classList.toggle('hidden', doneCount === 0);
+  }
+
+  const visible = allItems.filter((it) => {
+    if (todoFilterMode === 'active') return !it.done;
+    if (todoFilterMode === 'done') return Boolean(it.done);
+    return true;
+  });
+
   todoList.replaceChildren();
-  if (!items || items.length === 0) {
-    const empty = document.createElement('div');
-    empty.className = 'empty-hint';
-    empty.textContent = 'Belum ada tugas hari ini.';
-    todoList.appendChild(empty);
+  if (visible.length === 0) {
+    renderEmptyState(todoList, 'Belum ada tugas hari ini.');
     return;
   }
 
-  for (const item of items) {
+  for (const item of visible) {
     const row = document.createElement('div');
     row.className = `row-card todo-row ${item.done ? 'done' : ''}`;
 
@@ -2041,8 +3036,10 @@ function renderTodos(items) {
       });
       if (res.ok) {
         const out = await res.json();
+        lastTodosSignature = '';
         if (out.items) renderTodos(out.items);
         if (out.item && out.item.done) {
+          playUiSound('done');
           awardPetXp(10, 'todo_done');
         }
       }
@@ -2051,13 +3048,67 @@ function renderTodos(items) {
     const txt = document.createElement('span');
     txt.className = 'todo-text';
     txt.textContent = item.text;
-    txt.title = item.text;
+    txt.dataset.tip = 'Double-click untuk edit';
+    txt.addEventListener('dblclick', (e) => {
+      e.stopPropagation();
+      const inp = document.createElement('input');
+      inp.type = 'text';
+      inp.className = 'todo-inline-input';
+      inp.value = item.text;
+      inp.maxLength = 140;
+      txt.replaceWith(inp);
+      inp.focus();
+      inp.select();
+
+      let saved = false;
+      const finish = async (commit) => {
+        if (saved) return;
+        saved = true;
+        const nextText = inp.value.trim();
+        if (commit && nextText && nextText !== item.text) {
+          const r = await fetch(`${API_BASE}/api/todos/${encodeURIComponent(item.id)}`, {
+            method: 'PATCH',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ text: nextText }),
+          });
+          if (r.ok) {
+            const out = await r.json();
+            lastTodosSignature = '';
+            if (out.items) renderTodos(out.items);
+            return;
+          }
+        }
+        lastTodosSignature = '';
+        renderTodos(lastState?.todos || []);
+      };
+      inp.addEventListener('keydown', (ke) => {
+        if (ke.key === 'Enter') finish(true);
+        else if (ke.key === 'Escape') finish(false);
+      });
+      inp.addEventListener('blur', () => finish(true));
+    });
 
     const delBtn = document.createElement('button');
-    delBtn.className = 'mini-btn';
-    delBtn.textContent = '×';
-    delBtn.onclick = async () => {
-      await fetch(`${API_BASE}/api/todos/${encodeURIComponent(item.id)}`, { method: 'DELETE' });
+    delBtn.className = 'mini-btn icon-act-btn sec-act';
+    delBtn.dataset.tip = 'Hapus Tugas';
+    delBtn.appendChild(makeTrashSvg());
+    delBtn.onclick = () => {
+      const key = `todo:${item.id}`;
+      hiddenDeletedIds.add(key);
+      lastTodosSignature = '';
+      renderTodos(lastState?.todos || []);
+      showUndoToast(
+        'Tugas dihapus.',
+        () => {
+          hiddenDeletedIds.delete(key);
+          lastTodosSignature = '';
+          renderTodos(lastState?.todos || []);
+        },
+        () => {
+          hiddenDeletedIds.delete(key);
+          fetch(`${API_BASE}/api/todos/${encodeURIComponent(item.id)}`, { method: 'DELETE' });
+        },
+      );
     };
 
     row.append(cb, txt, delBtn);
@@ -2078,20 +3129,35 @@ function updateUI(data) {
   const downKb = sys.network.down_kbps;
   vitalNet.textContent = downKb >= 1024 ? `${(downKb / 1024).toFixed(1)}M` : `${Math.round(downKb)}K`;
 
-  // Expanded System panel
+  // Expanded System panel with semantic thresholds
+  const cpuVal = Number(sys.cpu.usage) || 0;
+  const cpuTone = cpuVal >= 85 ? 'tone-hot' : cpuVal >= 60 ? 'tone-warn' : 'tone-ok';
   metricCpu.textContent = `${sys.cpu.usage}% (${sys.cpu.threads}T)`;
+  metricCpu.className = `c-val hero-val ${cpuTone}`;
+
+  const ramVal = Number(sys.ram.usage) || 0;
+  const ramTone = ramVal >= 85 ? 'tone-hot' : ramVal >= 70 ? 'tone-warn' : 'tone-ok';
   metricRam.textContent = `${sys.ram.used_gb}/${sys.ram.total_gb} GB`;
-  barRam.style.width = `${sys.ram.usage}%`;
+  metricRam.className = `c-val ${ramTone}`;
+  barRam.style.width = `${ramVal}%`;
+  barRam.className = `meter-fill ${ramTone}`;
 
   gpuLabel.textContent = gpu.name || 'NVIDIA GPU';
   if (gpu.sleeping) {
     metricGpu.textContent = 'Optimus Sleep';
+    metricGpu.className = 'c-val';
     barGpu.style.width = '4%';
+    barGpu.className = 'meter-fill cyan';
   } else if (gpu.available) {
+    const gTemp = Number(gpu.temp) || 0;
+    const gTone = gTemp >= 80 ? 'tone-hot' : gTemp >= 65 ? 'tone-warn' : 'tone-ok';
     metricGpu.textContent = `${gpu.temp}°C • ${gpu.usage}% • ${gpu.mem_used_mb}MB`;
-    barGpu.style.width = `${Math.min(100, (gpu.temp / 90) * 100)}%`;
+    metricGpu.className = `c-val ${gTone}`;
+    barGpu.style.width = `${Math.min(100, (gTemp / 90) * 100)}%`;
+    barGpu.className = `meter-fill ${gTone}`;
   } else {
     metricGpu.textContent = 'Unavailable';
+    metricGpu.className = 'c-val';
     barGpu.style.width = '0%';
   }
 
@@ -2106,14 +3172,20 @@ function updateUI(data) {
   // Volume
   if (data.volume && data.volume.ok && !isDraggingVolume) {
     volumeSlider.value = data.volume.level;
+    syncRangeFill(volumeSlider);
     volumeLabel.textContent = `${data.volume.level}%`;
     volIconOn.classList.toggle('hidden', Boolean(data.volume.muted));
     volIconOff.classList.toggle('hidden', !Boolean(data.volume.muted));
   }
 
-  // Timers
+  // Timers & breathing warn state
   const hasTimer = timers.active && timers.active.length > 0;
   btnStopTimer.classList.toggle('hidden', !hasTimer);
+  const timerWarn = Boolean(hasTimer && Number(timers.active[0].remaining_sec) <= 10);
+  if (openView) {
+    openView.classList.toggle('state-timer-warn', timerWarn);
+    openView.classList.toggle('state-thinking', !timerWarn && isThinking);
+  }
   if (hasTimer) {
     activeTimerId = timers.active[0].id;
     headerTimer.classList.remove('hidden');
@@ -2125,6 +3197,7 @@ function updateUI(data) {
   if (timers.just_finished && timers.just_finished.length > 0) {
     const done = timers.just_finished[0];
     pet.triggerHappy();
+    playUiSound('done');
     setCaptionOverride(`Timer "${done.label}" selesai! (+25 XP)`, 4500);
     enterPeek(`Timer Selesai: ${done.label}`, 'Waktu fokus berakhir', '', 4200);
   }
@@ -2154,12 +3227,19 @@ function updateUI(data) {
   miniIconPause.classList.toggle('hidden', !isPlaying);
 
   if (media.active) {
+    if (musicRow) musicRow.classList.remove('music-idle');
+    if (musicIdleLaunch) musicIdleLaunch.classList.add('hidden');
     expandedTitle.textContent = media.title;
     expandedArtist.textContent = media.album ? `${media.artist} • ${media.album}` : media.artist;
     if (coverUrl) {
       if (lastCoverVersion !== media.cover_version) {
         lastCoverVersion = media.cover_version;
         expandedCover.src = coverUrl;
+        if (coverBox) {
+          coverBox.classList.remove('cover-pop');
+          void coverBox.offsetWidth;
+          coverBox.classList.add('cover-pop');
+        }
       } else if (
         expandedCover.complete &&
         expandedCover.naturalWidth > 0 &&
@@ -2190,14 +3270,32 @@ function updateUI(data) {
     }
 
     const isVideo = media.media_kind === 'video';
+    const src = media.lyrics_source || '';
     lyricsSyncBadge.textContent = isVideo
       ? 'Video'
-      : media.has_synced_lyrics
-        ? 'Synced LRC'
-        : 'Music';
+      : src === 'ai_whisper'
+        ? 'AI Live'
+        : src === 'netease'
+          ? 'NetEase LRC'
+          : src === 'custom'
+            ? 'Custom'
+            : media.has_synced_lyrics
+              ? 'Synced LRC'
+              : media.has_plain_lyrics
+                ? 'Plain'
+                : 'Music';
     lyricsSyncBadge.classList.toggle('video', isVideo);
     lyricPrev.textContent = media.prev_lyric || '';
-    lyricCurr.textContent = media.current_lyric || `♪ ${media.title} ♪`;
+    const nextLyricTxt = media.current_lyric || `♪ ${media.title} ♪`;
+    if (lyricCurr.textContent !== nextLyricTxt) {
+      lyricCurr.textContent = nextLyricTxt;
+      lyricCurr.classList.remove('lyric-enter', 'lyric-marquee');
+      void lyricCurr.offsetWidth;
+      lyricCurr.classList.add('lyric-enter');
+      if (lyricCurr.scrollWidth > lyricCurr.clientWidth + 4) {
+        lyricCurr.classList.add('lyric-marquee');
+      }
+    }
     lyricCurr.classList.toggle('karaoke', Boolean(!isVideo && media.is_singing_line && media.has_synced_lyrics));
     const romaji = (!isVideo && media.current_lyric_romaji) ? media.current_lyric_romaji : '';
     lyricRomaji.textContent = romaji;
@@ -2227,6 +3325,8 @@ function updateUI(data) {
       mediaSessionSelect.classList.toggle('hidden', sessions.length < 2);
     }
   } else {
+    if (musicRow) musicRow.classList.add('music-idle');
+    if (musicIdleLaunch) musicIdleLaunch.classList.remove('hidden');
     lastCoverVersion = '';
     expandedCover.classList.add('hidden');
     expandedCoverFallback.classList.remove('hidden');
@@ -2275,18 +3375,21 @@ function updateUI(data) {
   if (data.ollama) {
     availableOllamaModels = data.ollama.models || [];
     ollamaBadge.classList.remove('ready', 'empty', 'offline');
+    if (aiOfflineBanner) {
+      aiOfflineBanner.classList.toggle('hidden', Boolean(data.ollama.online));
+    }
     if (data.ollama.online && data.ollama.active_model) {
       ollamaBadge.classList.add('ready');
       ollamaBadge.textContent = data.ollama.active_model;
-      ollamaBadge.title = `Terpasang: ${availableOllamaModels.join(', ')} (klik untuk ganti)`;
+      ollamaBadge.dataset.tip = `Terpasang: ${availableOllamaModels.join(', ')} (klik untuk ganti)`;
     } else if (data.ollama.online) {
       ollamaBadge.classList.add('empty');
       ollamaBadge.textContent = 'No Model';
-      ollamaBadge.title = 'Ollama aktif, jalankan: ollama pull qwen3:4b';
+      ollamaBadge.dataset.tip = 'Ollama aktif, jalankan: ollama pull qwen3:4b';
     } else {
       ollamaBadge.classList.add('offline');
       ollamaBadge.textContent = 'Offline';
-      ollamaBadge.title = 'Ollama belum aktif di 127.0.0.1:11434';
+      ollamaBadge.dataset.tip = 'Ollama belum aktif di 127.0.0.1:11434';
     }
   }
 
@@ -2379,6 +3482,11 @@ function updateUI(data) {
       const v = Math.max(0.08, Math.min(1, Number(bands[i] || 0)));
       musicEqBars[i].style.height = `${Math.round(v * 12)}px`;
     }
+    if (coverGlow && media.active && media.is_playing) {
+      const bass = Math.min(1, ((Number(bands[0] || 0) + Number(bands[1] || 0)) * 0.5));
+      coverGlow.style.opacity = (0.55 + bass * 0.45).toFixed(2);
+      coverGlow.style.transform = `scale(${(1 + bass * 0.09).toFixed(3)})`;
+    }
   }
 
   renderApps(data.recent_apps);
@@ -2409,22 +3517,32 @@ function updateUI(data) {
   handleShieldDot.classList.toggle('hidden', !presMode);
   btnPresMode.classList.toggle('active', presMode);
 
-  const ambMode = (data.settings || {}).ambient_idle_mode || 'clock';
-  const showAmbient = mode === 'bar' && ambMode !== 'off' && !presMode;
+  const ambMode = (data.settings || {}).ambient_idle_mode || 'off';
+  const showAmbient = mode === 'bar' && ambMode === 'weather' && Boolean(data.weather && data.weather.label) && !presMode;
   if (showAmbient) {
-    const nowTime = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
-    const wLabel = ambMode === 'weather' && data.weather && data.weather.label ? ` • ${data.weather.label}` : '';
-    handleAmbient.textContent = `${nowTime}${wLabel}`;
+    if (handleWeatherIcon) {
+      const desc = String(data.weather.desc || '').toLowerCase();
+      const isRain = desc.includes('rain') || desc.includes('drizzle') || desc.includes('storm');
+      const isCloud = desc.includes('cloud') || desc.includes('overcast') || desc.includes('mist');
+      handleWeatherIcon.innerHTML = isRain
+        ? '<svg viewBox="0 0 24 24" width="11" height="11" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 14.9A7 7 0 1 1 15.71 8h1.79a4.5 4.5 0 0 1 2.5 8.24"/><path d="M8 19v2"/><path d="M12 19v2"/><path d="M16 19v2"/></svg>'
+        : isCloud
+          ? '<svg viewBox="0 0 24 24" width="11" height="11" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M17.5 19H9a7 7 0 1 1 6.71-9h1.79a4.5 4.5 0 1 1 0 9Z"/></svg>'
+          : '<svg viewBox="0 0 24 24" width="11" height="11" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2"/><path d="M12 20v2"/><path d="m4.93 4.93 1.41 1.41"/><path d="m17.66 17.66 1.41 1.41"/><path d="M2 12h2"/><path d="M20 12h2"/></svg>';
+      handleWeatherIcon.classList.remove('hidden');
+    }
+    handleAmbient.textContent = String(data.weather.label);
     handleAmbient.classList.remove('hidden');
     handlePill.classList.add('ambient-active');
   } else {
+    if (handleWeatherIcon) handleWeatherIcon.classList.add('hidden');
     handleAmbient.classList.add('hidden');
     handlePill.classList.remove('ambient-active');
   }
 
   if (handleAmbientProgress) {
-    if (hasTimer && activeTimers[0]?.total_seconds > 0) {
-      const pct = Math.max(0, Math.min(100, (1 - activeTimers[0].remaining_seconds / activeTimers[0].total_seconds) * 100));
+    if (hasTimer && timers.active[0]?.total_seconds > 0) {
+      const pct = Math.max(0, Math.min(100, (1 - timers.active[0].remaining_sec / timers.active[0].total_seconds) * 100));
       handleAmbientProgress.style.width = `${pct.toFixed(1)}%`;
       handleAmbientProgress.classList.remove('hidden');
     } else {
@@ -2435,11 +3553,14 @@ function updateUI(data) {
   const fsHide = Boolean((data.settings || {}).fullscreen_autohide && data.fullscreen && mode !== 'open');
   shell.classList.toggle('fs-hidden', fsHide);
   if (!fsHide) shell.classList.remove('fs-reveal');
+  syncWindowFootprint(fsHide);
+  document.body.classList.toggle('low-fx', Boolean(data.fullscreen || (gpu.usage >= 55)));
 
   if (data.volume && data.volume.ok) lastVolLevel = Number(data.volume.level) || 50;
   if (data.brightness && data.brightness.available && !isDraggingBright) {
     lastBright = Number(data.brightness.level) || 80;
     brightSlider.value = String(lastBright);
+    syncRangeFill(brightSlider);
     brightLabel.textContent = `${lastBright}%`;
   }
 
@@ -2470,6 +3591,38 @@ function updateUI(data) {
   }
 }
 
+const DEFAULT_ACCENT_MAP = {
+  cyan: ['#22d3ee', '34, 211, 238', '#67e8f9'],
+  indigo: ['#818cf8', '129, 140, 248', '#c7d2fe'],
+  emerald: ['#10b981', '16, 185, 129', '#6ee7b7'],
+  rose: ['#fb7185', '251, 113, 133', '#fda4af'],
+  amber: ['#f59e0b', '245, 158, 11', '#fde68a'],
+};
+
+function applyThemeAndAccentSettings(cfg) {
+  document.body.dataset.theme = cfg.ui_theme || 'obsidian';
+  document.body.dataset.scale = cfg.ui_scale || 'normal';
+  const op = Math.max(0.70, Math.min(0.98, Number(cfg.ui_opacity ?? 0.91)));
+  document.body.style.setProperty('--bg-alpha', String(op));
+  if (setTheme) setTheme.value = cfg.ui_theme || 'obsidian';
+  if (setScale) setScale.value = cfg.ui_scale || 'normal';
+  if (setAccent) setAccent.value = cfg.default_accent || 'cyan';
+  if (setOpacity) {
+    setOpacity.value = String(Math.round(op * 100));
+    syncRangeFill(setOpacity);
+  }
+  if (setOpacityVal) setOpacityVal.textContent = `${Math.round(op * 100)}%`;
+  if (setUiSounds) setUiSounds.checked = Boolean(cfg.ui_sounds);
+
+  if (!currentAlbumAccent) {
+    const pal = DEFAULT_ACCENT_MAP[cfg.default_accent || 'cyan'] || DEFAULT_ACCENT_MAP.cyan;
+    const root = document.documentElement;
+    root.style.setProperty('--album-accent', pal[0]);
+    root.style.setProperty('--album-accent-rgb', pal[1]);
+    root.style.setProperty('--album-accent-light', pal[2]);
+  }
+}
+
 function renderSettings(cfg) {
   if (!cfg) return;
   const sig = JSON.stringify(cfg);
@@ -2478,14 +3631,19 @@ function renderSettings(cfg) {
   if (cfg.language && cfg.language !== currentLang) {
     applyLanguage(cfg.language);
   }
+  applyThemeAndAccentSettings(cfg);
   setLang.value = cfg.language || 'id';
   if (setMonitor.options.length > 0) {
     setMonitor.value = String(cfg.monitor_index || 0);
   }
-  setAmbient.value = cfg.ambient_idle_mode || 'clock';
+  setAmbient.value = cfg.ambient_idle_mode === 'weather' ? 'weather' : 'off';
   setAutohide.checked = Boolean(cfg.fullscreen_autohide);
   setPres.checked = Boolean(cfg.presentation_mode);
   setTtsEngine.value = cfg.tts_engine || 'edge';
+  if (setWhisperModel) setWhisperModel.value = cfg.whisper_model || 'small';
+  if (setWhisperLang) setWhisperLang.value = cfg.whisper_language || 'id';
+  if (setVoiceAutostop) setVoiceAutostop.checked = cfg.voice_auto_stop !== false;
+  if (setMicDevice) refreshMicDevices(cfg.mic_device_id || '');
   setFollowup.checked = Boolean(cfg.tts_followup);
   setWakeword.checked = Boolean(cfg.wake_word_enabled);
   setRoaming.checked = Boolean(cfg.roaming_enabled);
@@ -2528,7 +3686,13 @@ function renderDisks(disks) {
     bar.appendChild(fill);
     const val = document.createElement('span');
     val.className = 'time-label';
-    val.textContent = `${d.free_gb} GB bebas`;
+    const pct = Math.round(Number(d.used_pct) || 0);
+    if (d.total_gb) {
+      const used = d.used_gb !== undefined ? d.used_gb : Math.max(0, Number(d.total_gb) - Number(d.free_gb || 0)).toFixed(0);
+      val.textContent = `${used}/${d.total_gb} GB · ${pct}%`;
+    } else {
+      val.textContent = `${d.free_gb} GB bebas`;
+    }
     row.append(lbl, bar, val);
     disksStrip.appendChild(row);
   }
@@ -2598,10 +3762,7 @@ function renderTotp(codes) {
   lastTotpSig = sig;
   totpList.replaceChildren();
   if (!codes || codes.length === 0) {
-    const empty = document.createElement('div');
-    empty.className = 'empty-hint compact';
-    empty.textContent = 'Belum ada akun 2FA tersimpan.';
-    totpList.appendChild(empty);
+    renderEmptyState(totpList, 'Belum ada akun 2FA tersimpan.');
     return;
   }
   for (const item of codes) {
@@ -2609,9 +3770,30 @@ function renderTotp(codes) {
     row.className = 'totp-row';
     const lbl = document.createElement('span');
     lbl.textContent = item.label;
+
+    const remSec = Math.max(0, Math.min(30, Number(item.remaining_sec) || 0));
+    const circ = 50.27;
+    const offset = circ * (1 - remSec / 30);
+    const ringSvg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+    ringSvg.setAttribute('viewBox', '0 0 20 20');
+    ringSvg.setAttribute('class', 'totp-ring-svg');
+    const cBg = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
+    cBg.setAttribute('cx', '10');
+    cBg.setAttribute('cy', '10');
+    cBg.setAttribute('r', '8');
+    cBg.setAttribute('class', 'totp-ring-bg');
+    const cFg = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
+    cFg.setAttribute('cx', '10');
+    cFg.setAttribute('cy', '10');
+    cFg.setAttribute('r', '8');
+    cFg.setAttribute('stroke-dasharray', String(circ));
+    cFg.setAttribute('stroke-dashoffset', offset.toFixed(2));
+    cFg.setAttribute('class', `totp-ring-fg ${remSec <= 6 ? 'urgent' : ''}`);
+    ringSvg.append(cBg, cFg);
+
     const code = document.createElement('span');
     code.className = 'totp-code';
-    code.textContent = `${item.code} (${item.remaining_sec}s)`;
+    code.textContent = `${item.code}`;
     const copyBtn = document.createElement('button');
     copyBtn.className = 'mini-btn';
     copyBtn.textContent = 'Copy';
@@ -2620,13 +3802,13 @@ function renderTotp(codes) {
       setCaptionOverride(`2FA ${item.label} disalin.`);
     };
     const delBtn = document.createElement('button');
-    delBtn.className = 'mini-btn';
-    delBtn.textContent = '×';
+    delBtn.className = 'mini-btn icon-act-btn sec-act';
+    delBtn.appendChild(makeTrashSvg());
     delBtn.onclick = async () => {
       await fetch(`${API_BASE}/api/security/totp/${encodeURIComponent(item.id)}`, { method: 'DELETE' });
       lastTotpSig = '';
     };
-    row.append(lbl, code, copyBtn, delBtn);
+    row.append(lbl, code, ringSvg, copyBtn, delBtn);
     totpList.appendChild(row);
   }
 }
@@ -2653,11 +3835,45 @@ async function refreshAudioDevicesOnce() {
   }
 }
 
+function syncDrawerScrim() {
+  if (!drawerScrim) return;
+  const anyOpen = !settingsDrawer.classList.contains('hidden') || !omniPalette.classList.contains('hidden');
+  drawerScrim.classList.toggle('hidden', !anyOpen);
+}
+
+function closeAllDrawers() {
+  const openDrawers = [settingsDrawer, omniPalette].filter((d) => d && !d.classList.contains('hidden'));
+  if (openDrawers.length === 0) {
+    syncDrawerScrim();
+    return;
+  }
+  openDrawers.forEach((d) => d.classList.add('closing'));
+  setTimeout(() => {
+    openDrawers.forEach((d) => {
+      d.classList.remove('closing');
+      d.classList.add('hidden');
+    });
+    syncDrawerScrim();
+  }, 150);
+}
+
+if (drawerScrim) {
+  drawerScrim.addEventListener('click', closeAllDrawers);
+}
+
 btnSettings.addEventListener('click', (e) => {
   e.stopPropagation();
+  omniPalette.classList.add('hidden');
   settingsDrawer.classList.toggle('hidden');
+  syncDrawerScrim();
+  if (!settingsDrawer.classList.contains('hidden')) {
+    refreshMicDevices((lastState?.settings || {}).mic_device_id || '');
+  }
 });
-btnCloseSettings.addEventListener('click', () => settingsDrawer.classList.add('hidden'));
+btnCloseSettings.addEventListener('click', () => {
+  settingsDrawer.classList.add('hidden');
+  syncDrawerScrim();
+});
 btnPresMode.addEventListener('click', async () => {
   const nextVal = !Boolean((lastState?.settings || {}).presentation_mode);
   await saveSettingsPatch({ presentation_mode: nextVal });
@@ -2720,39 +3936,734 @@ btnCleanTemp.addEventListener('click', async () => {
   setCaptionOverride(`%TEMP% dibersihkan (${out.freed_mb || 0} MB).`);
 });
 
-btnLoadStartup.addEventListener('click', async () => {
-  const hidden = startupList.classList.toggle('hidden');
-  if (hidden) return;
-  const r = await fetch(`${API_BASE}/api/hardware/startup`);
-  const data = await r.json();
-  startupList.replaceChildren();
-  for (const item of data.items || []) {
+async function loadDesktopSkinsPanel() {
+  if (!desktopSkinsList) return;
+  try {
+    const r = await fetch(`${API_BASE}/api/skins`);
+    const data = await r.json();
+    const skins = data.skins || [];
+    if (skinsCountLbl) skinsCountLbl.textContent = `${skins.length} skin`;
+
+    const clockSkin = skins.find((s) => s.supports_clock_format);
+    if (clockSkin) {
+      lastSkinShowSeconds = Boolean(clockSkin.show_seconds);
+      document.querySelectorAll('[data-skin-fmt]').forEach((b) => {
+        b.classList.toggle('active', b.dataset.skinFmt === clockSkin.clock_format);
+      });
+      document.querySelectorAll('[data-skin-font]').forEach((b) => {
+        b.classList.toggle('active', b.dataset.skinFont === (clockSkin.clock_font || 'aquatico'));
+      });
+      if (btnSkinSeconds) btnSkinSeconds.classList.toggle('active', lastSkinShowSeconds);
+      if (skinGlobalText) skinGlobalText.value = clockSkin.text_color || '#ffffff';
+      if (skinGlobalAccent) skinGlobalAccent.value = clockSkin.accent_color || '#38bdf8';
+    }
+
+    desktopSkinsList.replaceChildren();
+    for (const skin of skins) {
+      const row = document.createElement('div');
+      row.className = 'rm-skin-row';
+
+      const top = document.createElement('div');
+      top.className = 'rm-skin-top';
+
+      const name = document.createElement('span');
+      name.className = 'rm-skin-name';
+      name.textContent = skin.name;
+      name.title = skin.description || skin.id;
+
+      const posSel = document.createElement('select');
+      posSel.className = 'setting-select rm-pos-select';
+      posSel.innerHTML = [
+        ['', 'Posisi...'],
+        ['top_left', 'Kiri Atas'],
+        ['top_right', 'Kanan Atas'],
+        ['center', 'Tengah'],
+        ['bottom_left', 'Kiri Bawah'],
+        ['bottom_right', 'Kanan Bawah'],
+      ].map(([v, t]) => `<option value="${v}">${t}</option>`).join('');
+      posSel.addEventListener('change', async () => {
+        if (!posSel.value) return;
+        await fetch(`${API_BASE}/api/skins/move-preset`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ id: skin.id, preset: posSel.value }),
+        });
+        posSel.value = '';
+        ipcRenderer.send('skins-sync');
+        await loadDesktopSkinsPanel();
+      });
+
+      const lockBtn = document.createElement('button');
+      lockBtn.className = `mini-btn ${skin.click_through ? 'active' : ''}`;
+      lockBtn.textContent = skin.click_through ? 'Terkunci' : 'Kunci';
+      lockBtn.title = 'Click-Through: klik tembus ke wallpaper';
+      lockBtn.addEventListener('click', async () => {
+        await updateSkinPatch(skin.id, { click_through: !skin.click_through });
+      });
+
+      const togBtn = document.createElement('button');
+      togBtn.className = `mini-btn ${skin.active ? 'active' : ''}`;
+      togBtn.textContent = skin.active ? 'Aktif' : 'Mati';
+      togBtn.addEventListener('click', async () => {
+        await updateSkinPatch(skin.id, { active: !skin.active });
+      });
+
+      top.append(name, posSel, lockBtn, togBtn);
+
+      const sub = document.createElement('div');
+      sub.className = 'rm-skin-sub';
+
+      const scaleLbl = document.createElement('span');
+      scaleLbl.className = 'time-label';
+      scaleLbl.textContent = `Skala ${Number(skin.scale || 1).toFixed(2)}x`;
+
+      const scaleSlider = document.createElement('input');
+      scaleSlider.type = 'range';
+      scaleSlider.className = 'rm-skin-scale';
+      scaleSlider.min = '0.5';
+      scaleSlider.max = '1.8';
+      scaleSlider.step = '0.05';
+      scaleSlider.value = String(skin.scale || 1.0);
+      scaleSlider.addEventListener('input', () => {
+        scaleLbl.textContent = `Skala ${Number(scaleSlider.value).toFixed(2)}x`;
+      });
+      scaleSlider.addEventListener('change', async () => {
+        await updateSkinPatch(skin.id, { scale: Number(scaleSlider.value) });
+      });
+
+      const topBtn = document.createElement('button');
+      topBtn.className = `mini-btn ${skin.always_on_top ? 'active' : ''}`;
+      topBtn.textContent = skin.always_on_top ? 'Selalu Atas' : 'Wallpaper';
+      topBtn.title = 'Mode Wallpaper (di belakang app) vs Selalu di Atas';
+      topBtn.addEventListener('click', async () => {
+        await updateSkinPatch(skin.id, { always_on_top: !skin.always_on_top });
+      });
+
+      sub.append(scaleLbl, scaleSlider, topBtn);
+      row.append(top, sub);
+      desktopSkinsList.appendChild(row);
+    }
+  } catch (err) {
+    showToast('Gagal memuat daftar desktop skins.', 2000);
+  }
+}
+
+async function updateSkinPatch(id, patch) {
+  await fetch(`${API_BASE}/api/skins/update`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ id, patch }),
+  });
+  ipcRenderer.send('skins-sync');
+  await loadDesktopSkinsPanel();
+}
+
+async function applyGlobalSkinPatch(patch) {
+  await fetch(`${API_BASE}/api/skins/global`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ patch }),
+  });
+  ipcRenderer.send('skins-sync');
+  await loadDesktopSkinsPanel();
+}
+
+if (btnSkinsFolder) {
+  btnSkinsFolder.addEventListener('click', () => {
+    fetch(`${API_BASE}/api/skins/open-folder`, { method: 'POST' });
+    showToast('Folder skins/ dibuka — taruh folder skin baru di sini lalu klik Scan.', 2800);
+  });
+}
+if (btnSkinsScan) {
+  btnSkinsScan.addEventListener('click', async () => {
+    ipcRenderer.send('skins-sync');
+    await loadDesktopSkinsPanel();
+    showToast('Desktop skins disegarkan.', 1600);
+  });
+}
+document.querySelectorAll('[data-skin-fmt]').forEach((b) => {
+  b.addEventListener('click', () => applyGlobalSkinPatch({ clock_format: b.dataset.skinFmt }));
+});
+document.querySelectorAll('[data-skin-font]').forEach((b) => {
+  b.addEventListener('click', () => applyGlobalSkinPatch({ clock_font: b.dataset.skinFont }));
+});
+if (btnSkinSeconds) {
+  btnSkinSeconds.addEventListener('click', () => applyGlobalSkinPatch({ show_seconds: !lastSkinShowSeconds }));
+}
+
+const TTB_RULE_LABELS = {
+  maximized_window_appearance: 'App Maksimal',
+  visible_window_appearance: 'App Terbuka',
+  start_opened_appearance: 'Start Menu',
+  search_opened_appearance: 'Search',
+  task_view_opened_appearance: 'Task View',
+  battery_saver_appearance: 'Hemat Daya',
+};
+
+function renderTaskbarPanel(st) {
+  if (!st) return;
+  lastTtbState = st;
+  if (ttbStatusPill) {
+    const activeRuleLabel = st.active_rule && TTB_RULE_LABELS[st.active_rule]
+      ? ` · ${TTB_RULE_LABELS[st.active_rule]}`
+      : '';
+    ttbStatusPill.textContent = st.installed
+      ? (st.running ? `Aktif${activeRuleLabel}` : 'Mati')
+      : 'Native DLL belum ada';
+    ttbStatusPill.classList.toggle('on', Boolean(st.running));
+  }
+  if (btnTtbEngine) {
+    btnTtbEngine.textContent = st.running ? 'Matikan' : 'Nyalakan';
+    btnTtbEngine.classList.toggle('active', Boolean(st.running));
+  }
+  if (btnTtbStartup) btnTtbStartup.classList.toggle('active', Boolean(st.startup_enabled));
+
+  const d = st.desktop || {};
+  document.querySelectorAll('[data-ttb-accent]').forEach((b) => {
+    b.classList.toggle('active', b.dataset.ttbAccent === d.accent);
+  });
+  if (ttbColor && d.rgb) ttbColor.value = d.rgb;
+  if (ttbAlpha && d.alpha !== undefined) {
+    ttbAlpha.value = String(d.alpha);
+    if (ttbAlphaLbl) ttbAlphaLbl.textContent = `${d.alpha}%`;
+  }
+  if (btnTtbLine) btnTtbLine.classList.toggle('active', Boolean(d.show_line));
+
+  if (ttbRulesList) {
+    ttbRulesList.replaceChildren();
+    const rules = st.rules || {};
+    for (const [key, label] of Object.entries(TTB_RULE_LABELS)) {
+      const rule = rules[key] || { enabled: false, accent: 'clear' };
+      const item = document.createElement('div');
+      item.className = 'ttb-rule-item';
+
+      const tog = document.createElement('button');
+      tog.className = `mini-btn ${rule.enabled ? 'active' : ''}`;
+      tog.textContent = label;
+      tog.title = 'Aktifkan/Matikan aturan ini';
+      tog.addEventListener('click', () => patchTaskbarSettings({ rules: { [key]: { enabled: !rule.enabled } } }));
+
+      const sel = document.createElement('select');
+      sel.className = 'setting-select rm-pos-select';
+      sel.innerHTML = ['clear', 'blur', 'acrylic', 'opaque', 'normal']
+        .map((a) => `<option value="${a}" ${rule.accent === a ? 'selected' : ''}>${a}</option>`)
+        .join('');
+      sel.addEventListener('change', () => patchTaskbarSettings({ rules: { [key]: { accent: sel.value } } }));
+
+      item.append(tog, sel);
+      ttbRulesList.appendChild(item);
+    }
+  }
+}
+
+async function loadTaskbarPanel() {
+  if (!ttbRulesList) return;
+  try {
+    const r = await fetch(`${API_BASE}/api/taskbar/status`);
+    const st = await r.json();
+    renderTaskbarPanel(st);
+  } catch {
+    showToast('Gagal memuat pengaturan Taskbar.', 2000);
+  }
+}
+
+async function patchTaskbarSettings(patch) {
+  const r = await fetch(`${API_BASE}/api/taskbar/update`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ patch }),
+  });
+  const out = await r.json();
+  if (out.ok === false && out.error) showToast(out.error, 2600);
+  if (out.status) renderTaskbarPanel(out.status);
+  else if (out.desktop) renderTaskbarPanel(out);
+}
+
+if (btnTtbEngine) {
+  btnTtbEngine.addEventListener('click', async () => {
+    const next = !(lastTtbState && lastTtbState.running);
+    const r = await fetch(`${API_BASE}/api/taskbar/running`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ enabled: next }),
+    });
+    const out = await r.json();
+    if (out.ok === false && out.error) showToast(out.error, 2600);
+    if (out.status) renderTaskbarPanel(out.status);
+    else await loadTaskbarPanel();
+  });
+}
+if (btnTtbStartup) {
+  btnTtbStartup.addEventListener('click', async () => {
+    const next = !(lastTtbState && lastTtbState.startup_enabled);
+    const r = await fetch(`${API_BASE}/api/taskbar/startup`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ enabled: next }),
+    });
+    const out = await r.json();
+    if (out.status) renderTaskbarPanel(out.status);
+    else await loadTaskbarPanel();
+  });
+}
+document.querySelectorAll('[data-ttb-accent]').forEach((b) => {
+  b.addEventListener('click', () => patchTaskbarSettings({ desktop: { accent: b.dataset.ttbAccent } }));
+});
+if (ttbColor) {
+  ttbColor.addEventListener('change', () => patchTaskbarSettings({ desktop: { rgb: ttbColor.value } }));
+}
+if (ttbAlpha) {
+  ttbAlpha.addEventListener('input', () => {
+    if (ttbAlphaLbl) ttbAlphaLbl.textContent = `${ttbAlpha.value}%`;
+  });
+  ttbAlpha.addEventListener('change', () => patchTaskbarSettings({ desktop: { alpha: Number(ttbAlpha.value) } }));
+}
+if (btnTtbLine) {
+  btnTtbLine.addEventListener('click', () => {
+    const cur = Boolean(lastTtbState?.desktop?.show_line);
+    patchTaskbarSettings({ desktop: { show_line: !cur } });
+  });
+}
+
+function renderWallpaperPanel(st) {
+  if (!st) return;
+  lastWpState = st;
+  if (wpStatusPill) {
+    let text = 'Mati';
+    let isActive = false;
+    if (st.enabled) {
+      if (st.paused && st.pause_reason === 'fullscreen') {
+        text = 'Jeda (App Penuh)';
+      } else if (st.paused && st.pause_reason === 'battery') {
+        text = 'Jeda (Hemat Daya)';
+      } else {
+        text = 'Aktif';
+        isActive = true;
+      }
+    }
+    wpStatusPill.textContent = text;
+    wpStatusPill.classList.toggle('on', isActive);
+  }
+  if (btnWpEngine) {
+    btnWpEngine.textContent = st.enabled ? 'Matikan' : 'Nyalakan';
+    btnWpEngine.classList.toggle('active', Boolean(st.enabled));
+  }
+  if (btnWpStartup) btnWpStartup.classList.toggle('active', Boolean(st.startup_enabled));
+  if (wpSpeed && st.speed !== undefined) {
+    wpSpeed.value = String(st.speed);
+    if (wpSpeedLbl) wpSpeedLbl.textContent = `${Number(st.speed).toFixed(2)}x`;
+  }
+  if (btnWpMute) {
+    btnWpMute.textContent = st.muted ? 'Bisukan' : 'Suara';
+    btnWpMute.classList.toggle('active', !st.muted);
+  }
+  if (wpVolume && st.volume !== undefined) {
+    wpVolume.value = String(st.volume);
+    if (wpVolumeLbl) wpVolumeLbl.textContent = `${st.volume}%`;
+  }
+  document.querySelectorAll('[data-wp-fit]').forEach((b) => {
+    b.classList.toggle('active', b.dataset.wpFit === st.fit);
+  });
+  if (wpDim && st.dim !== undefined) {
+    wpDim.value = String(st.dim);
+    if (wpDimLbl) wpDimLbl.textContent = `${st.dim}%`;
+  }
+  if (wpPosX && st.pos_x !== undefined) wpPosX.value = String(st.pos_x);
+  if (wpPosY && st.pos_y !== undefined) wpPosY.value = String(st.pos_y);
+  if (wpPosLbl && st.pos_x !== undefined && st.pos_y !== undefined) {
+    wpPosLbl.textContent = `${st.pos_x}%·${st.pos_y}%`;
+  }
+  if (btnWpPauseFull) btnWpPauseFull.classList.toggle('active', Boolean(st.pause_on_fullscreen));
+  if (btnWpPauseBatt) btnWpPauseBatt.classList.toggle('active', Boolean(st.pause_on_battery));
+
+  if (wpMediaList) {
+    const items = Array.isArray(st.items) ? st.items : [];
+    if (wpCountLbl) wpCountLbl.textContent = `${items.length} media`;
+    wpMediaList.replaceChildren();
+    if (!items.length) {
+      const empty = document.createElement('div');
+      empty.className = 'mixer-empty';
+      empty.textContent = 'Belum ada video/gambar. Klik + File atau taruh ke folder wallpapers/.';
+      wpMediaList.appendChild(empty);
+      return;
+    }
+    for (const item of items) {
+      const row = document.createElement('div');
+      row.className = `wp-item-row ${item.active ? 'active' : ''}`;
+
+      const badge = document.createElement('span');
+      badge.className = 'wp-ext-pill';
+      badge.textContent = item.ext || 'MP4';
+
+      const name = document.createElement('span');
+      name.className = 'rm-skin-name';
+      name.textContent = item.name || item.filename;
+      name.title = item.path || '';
+
+      const useBtn = document.createElement('button');
+      useBtn.className = `mini-btn ${item.active ? 'active' : ''}`;
+      useBtn.textContent = item.active ? 'Aktif' : 'Pakai';
+      useBtn.addEventListener('click', () => {
+        patchWallpaper({ active_path: item.path, enabled: true });
+      });
+
+      row.append(badge, name, useBtn);
+
+      if (item.removable) {
+        const rmBtn = document.createElement('button');
+        rmBtn.className = 'mini-btn';
+        rmBtn.textContent = 'Hapus';
+        rmBtn.title = 'Hapus dari daftar (file asli tetap aman)';
+        rmBtn.addEventListener('click', async () => {
+          const r = await fetch(`${API_BASE}/api/wallpaper/remove`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ path: item.path, activate: false }),
+          });
+          const out = await r.json();
+          if (out.status) renderWallpaperPanel(out.status);
+          ipcRenderer.send('wallpaper-sync');
+        });
+        row.appendChild(rmBtn);
+      }
+      wpMediaList.appendChild(row);
+    }
+  }
+}
+
+async function loadWallpaperPanel() {
+  if (!wpMediaList) return;
+  try {
+    const r = await fetch(`${API_BASE}/api/wallpaper/status`);
+    const st = await r.json();
+    renderWallpaperPanel(st);
+  } catch {
+    showToast('Gagal memuat status Live Wallpaper.', 2000);
+  }
+}
+
+async function patchWallpaper(patch) {
+  const r = await fetch(`${API_BASE}/api/wallpaper/update`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ patch }),
+  });
+  const out = await r.json();
+  if (out.ok === false && out.error) showToast(out.error, 2400);
+  if (out.status) renderWallpaperPanel(out.status);
+  ipcRenderer.send('wallpaper-sync');
+}
+
+if (btnWpEngine) {
+  btnWpEngine.addEventListener('click', () => {
+    patchWallpaper({ enabled: !(lastWpState && lastWpState.enabled) });
+  });
+}
+if (btnWpStartup) {
+  btnWpStartup.addEventListener('click', () => {
+    patchWallpaper({ startup_enabled: !(lastWpState && lastWpState.startup_enabled) });
+  });
+}
+if (btnWpPick) {
+  btnWpPick.addEventListener('click', async () => {
+    const filePath = await ipcRenderer.invoke('wallpaper-pick-file');
+    if (!filePath) return;
+    const r = await fetch(`${API_BASE}/api/wallpaper/add`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ path: filePath, activate: true }),
+    });
+    const out = await r.json();
+    if (out.ok === false && out.error) showToast(out.error, 2600);
+    if (out.status) renderWallpaperPanel(out.status);
+    ipcRenderer.send('wallpaper-sync');
+  });
+}
+if (btnWpFolder) {
+  btnWpFolder.addEventListener('click', () => {
+    fetch(`${API_BASE}/api/wallpaper/open-folder`, { method: 'POST' });
+    showToast('Folder wallpapers/ dibuka — taruh video/gambar lalu klik Scan.', 2800);
+  });
+}
+if (btnWpScan) {
+  btnWpScan.addEventListener('click', async () => {
+    await loadWallpaperPanel();
+    ipcRenderer.send('wallpaper-sync');
+    showToast('Koleksi wallpaper disegarkan.', 1500);
+  });
+}
+if (wpSpeed) {
+  wpSpeed.addEventListener('input', () => {
+    if (wpSpeedLbl) wpSpeedLbl.textContent = `${Number(wpSpeed.value).toFixed(2)}x`;
+  });
+  wpSpeed.addEventListener('change', () => patchWallpaper({ speed: Number(wpSpeed.value) }));
+}
+if (btnWpMute) {
+  btnWpMute.addEventListener('click', () => {
+    patchWallpaper({ muted: !(lastWpState && lastWpState.muted) });
+  });
+}
+if (wpVolume) {
+  wpVolume.addEventListener('input', () => {
+    if (wpVolumeLbl) wpVolumeLbl.textContent = `${wpVolume.value}%`;
+  });
+  wpVolume.addEventListener('change', () => patchWallpaper({ volume: Number(wpVolume.value) }));
+}
+document.querySelectorAll('[data-wp-fit]').forEach((b) => {
+  b.addEventListener('click', () => patchWallpaper({ fit: b.dataset.wpFit }));
+});
+if (wpDim) {
+  wpDim.addEventListener('input', () => {
+    if (wpDimLbl) wpDimLbl.textContent = `${wpDim.value}%`;
+  });
+  wpDim.addEventListener('change', () => patchWallpaper({ dim: Number(wpDim.value) }));
+}
+const syncPosSliders = () => {
+  if (wpPosLbl && wpPosX && wpPosY) wpPosLbl.textContent = `${wpPosX.value}%·${wpPosY.value}%`;
+};
+if (wpPosX) {
+  wpPosX.addEventListener('input', syncPosSliders);
+  wpPosX.addEventListener('change', () => patchWallpaper({ pos_x: Number(wpPosX.value) }));
+}
+if (wpPosY) {
+  wpPosY.addEventListener('input', syncPosSliders);
+  wpPosY.addEventListener('change', () => patchWallpaper({ pos_y: Number(wpPosY.value) }));
+}
+if (btnWpPauseFull) {
+  btnWpPauseFull.addEventListener('click', () => {
+    patchWallpaper({ pause_on_fullscreen: !(lastWpState && lastWpState.pause_on_fullscreen) });
+  });
+}
+if (btnWpPauseBatt) {
+  btnWpPauseBatt.addEventListener('click', () => {
+    patchWallpaper({ pause_on_battery: !(lastWpState && lastWpState.pause_on_battery) });
+  });
+}
+if (skinGlobalText) skinGlobalText.addEventListener('change', () => applyGlobalSkinPatch({ text_color: skinGlobalText.value }));
+if (skinGlobalAccent) skinGlobalAccent.addEventListener('change', () => applyGlobalSkinPatch({ accent_color: skinGlobalAccent.value }));
+document.querySelectorAll('[data-skin-preset]').forEach((b) => {
+  b.addEventListener('click', () => {
+    const [tc, ac] = String(b.dataset.skinPreset || '').split('|');
+    if (tc && ac) applyGlobalSkinPatch({ text_color: tc, accent_color: ac });
+  });
+});
+
+function renderTrayPanel(data) {
+  if (!trayAppsList || !data) return;
+  if (traySummaryLbl) {
+    traySummaryLbl.textContent = `${data.safe_count || 0} aman (${Number(data.safe_ram_mb || 0).toFixed(0)} MB) • ${data.total_count || 0} tray`;
+  }
+  if (btnTrayBoostAll) {
+    btnTrayBoostAll.disabled = !(data.safe_count > 0);
+  }
+  trayAppsList.replaceChildren();
+  const items = Array.isArray(data.items) ? data.items : [];
+  if (!items.length) {
+    const emp = document.createElement('div');
+    emp.className = 'mixer-empty';
+    emp.textContent = 'Tidak ada aplikasi background tray terdeteksi.';
+    trayAppsList.appendChild(emp);
+    return;
+  }
+  for (const item of items) {
     const row = document.createElement('div');
     row.className = 'culprit-row';
+
     const lbl = document.createElement('span');
-    lbl.style.flex = '1';
-    lbl.textContent = item.name;
-    const btn = document.createElement('button');
-    btn.className = `mini-btn ${item.enabled ? 'active' : ''}`;
-    btn.textContent = item.enabled ? 'Aktif' : 'Nonaktif';
-    btn.onclick = async () => {
-      const next = !item.enabled;
-      const tr = await fetch(`${API_BASE}/api/hardware/startup/toggle`, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ name: item.name, enabled: next }),
-      });
-      const res = await tr.json();
-      if (res.ok) {
-        item.enabled = next;
-        btn.classList.toggle('active', next);
-        btn.textContent = next ? 'Aktif' : 'Nonaktif';
+    lbl.className = 'tray-app-name';
+    lbl.textContent = item.display_name || item.process_name;
+    lbl.title = `${item.exe_path || ''}\n${item.protection_reason || ''}`;
+
+    const ram = document.createElement('span');
+    ram.className = 'tray-ram-pill';
+    ram.textContent = `${Number(item.memory_mb || 0).toFixed(0)} MB`;
+
+    row.append(lbl, ram);
+
+    if (item.is_system_locked) {
+      const sysBadge = document.createElement('span');
+      sysBadge.className = 'tray-scope-badge';
+      sysBadge.textContent = 'Sistem';
+      row.appendChild(sysBadge);
+    } else {
+      const protBtn = document.createElement('button');
+      protBtn.className = `mini-btn ${item.is_protected ? 'active' : ''}`;
+      protBtn.textContent = item.is_protected ? 'Dilindungi' : 'Lindungi';
+      protBtn.title = item.protection_reason || '';
+      protBtn.onclick = async () => {
+        const pr = await fetch(`${API_BASE}/api/tray/protect`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ key: item.key, protected: !item.is_protected }),
+        });
+        const out = await pr.json();
+        if (out.ok) renderTrayPanel(out);
+      };
+
+      const closeBtn = document.createElement('button');
+      closeBtn.className = 'mini-btn';
+      closeBtn.textContent = 'Tutup';
+      closeBtn.disabled = Boolean(item.is_protected);
+      closeBtn.onclick = async () => {
+        closeBtn.disabled = true;
+        const cr = await fetch(`${API_BASE}/api/tray/close`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ key: item.key, exe_path: item.exe_path || '' }),
+        });
+        const out = await cr.json();
+        if (out.ok) {
+          showToast(`${out.closed_name || item.display_name} ditutup (~${out.freed_mb} MB).`, 2000);
+          renderTrayPanel(out);
+        } else {
+          showToast(out.error || 'Gagal menutup app.', 2200);
+          closeBtn.disabled = false;
+        }
+      };
+
+      row.append(protBtn, closeBtn);
+    }
+
+    trayAppsList.appendChild(row);
+  }
+}
+
+async function loadTrayPanel() {
+  if (!trayAppsList) return;
+  try {
+    const r = await fetch(`${API_BASE}/api/tray/apps`);
+    renderTrayPanel(await r.json());
+  } catch {
+    showToast('Gagal memuat daftar Tray.', 2000);
+  }
+}
+
+function renderStartupList(items) {
+  if (!startupList) return;
+  const list = Array.isArray(items) ? items : [];
+  const activeUser = list.filter((i) => !i.is_system_locked && i.enabled).length;
+  const totalUser = list.filter((i) => !i.is_system_locked).length;
+  if (startupSummaryLbl) {
+    startupSummaryLbl.textContent = `${activeUser}/${totalUser} startup user aktif`;
+  }
+  startupList.replaceChildren();
+  for (const item of list) {
+    const row = document.createElement('div');
+    row.className = 'culprit-row';
+
+    const scope = document.createElement('span');
+    scope.className = 'tray-scope-badge';
+    scope.textContent = item.scope_label || 'HKCU';
+
+    const lbl = document.createElement('span');
+    lbl.className = 'tray-app-name';
+    lbl.textContent = item.display_name || item.name;
+    lbl.title = item.command || '';
+
+    row.append(scope, lbl);
+
+    if (item.is_system_locked) {
+      const lockBadge = document.createElement('span');
+      lockBadge.className = 'tray-scope-badge';
+      lockBadge.textContent = 'Sistem';
+      row.appendChild(lockBadge);
+    } else {
+      const btn = document.createElement('button');
+      btn.className = `mini-btn ${item.enabled ? 'active' : ''}`;
+      btn.textContent = item.enabled ? 'Aktif' : 'Nonaktif';
+      if (item.requires_admin && !item.toggleable) {
+        btn.title = 'Membutuhkan mode Administrator (HKLM)';
       }
-    };
-    row.append(lbl, btn);
+      btn.onclick = async () => {
+        const next = !item.enabled;
+        const tr = await fetch(`${API_BASE}/api/hardware/startup/toggle`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            name: item.name,
+            enabled: next,
+            scope: item.scope || '',
+            command: item.command || '',
+          }),
+        });
+        const res = await tr.json();
+        if (res.ok) {
+          item.enabled = next;
+          btn.classList.toggle('active', next);
+          btn.textContent = next ? 'Aktif' : 'Nonaktif';
+          await loadStartupPanel();
+        } else if (res.error) {
+          showToast(res.error, 2400);
+        }
+      };
+      row.appendChild(btn);
+    }
     startupList.appendChild(row);
   }
-});
+}
+
+async function loadStartupPanel() {
+  if (!startupList) return;
+  try {
+    const r = await fetch(`${API_BASE}/api/hardware/startup`);
+    const data = await r.json();
+    renderStartupList(data.items || []);
+  } catch {
+    showToast('Gagal memuat daftar Startup.', 2000);
+  }
+}
+
+if (btnLoadTray) {
+  btnLoadTray.addEventListener('click', async () => {
+    if (!trayPanel) return;
+    const hidden = trayPanel.classList.toggle('hidden');
+    btnLoadTray.classList.toggle('active', !hidden);
+    if (!hidden) await loadTrayPanel();
+  });
+}
+
+if (btnTrayBoostAll) {
+  btnTrayBoostAll.addEventListener('click', () => runTrayBoost(btnTrayBoostAll));
+}
+
+if (btnLoadStartup) {
+  btnLoadStartup.addEventListener('click', async () => {
+    if (!startupPanel) return;
+    const hidden = startupPanel.classList.toggle('hidden');
+    btnLoadStartup.classList.toggle('active', !hidden);
+    if (!hidden) await loadStartupPanel();
+  });
+}
+
+if (btnStartupAllOff) {
+  btnStartupAllOff.addEventListener('click', async () => {
+    const r = await fetch(`${API_BASE}/api/hardware/startup/toggle-all`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ enabled: false }),
+    });
+    const out = await r.json();
+    if (out.ok) {
+      renderStartupList(out.items || []);
+      showToast(`${out.changed || 0} startup user dinonaktifkan.`, 2000);
+    }
+  });
+}
+
+if (btnStartupAllOn) {
+  btnStartupAllOn.addEventListener('click', async () => {
+    const r = await fetch(`${API_BASE}/api/hardware/startup/toggle-all`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ enabled: true }),
+    });
+    const out = await r.json();
+    if (out.ok) {
+      renderStartupList(out.items || []);
+      showToast(`${out.changed || 0} startup user diaktifkan.`, 2000);
+    }
+  });
+}
 
 btnAddTotp.addEventListener('click', async () => {
   const label = totpLabel.value.trim();
@@ -2821,6 +4732,21 @@ aiPersonaSelect.addEventListener('change', () => {
   setCaptionOverride(`Persona: ${aiPersonaSelect.value}`);
 });
 setTtsEngine.addEventListener('change', () => saveSettingsPatch({ tts_engine: setTtsEngine.value }));
+if (setWhisperModel) {
+  setWhisperModel.addEventListener('change', () => {
+    saveSettingsPatch({ whisper_model: setWhisperModel.value });
+    setCaptionOverride(`Model Whisper: ${setWhisperModel.value}`, 2600);
+  });
+}
+if (setWhisperLang) {
+  setWhisperLang.addEventListener('change', () => saveSettingsPatch({ whisper_language: setWhisperLang.value }));
+}
+if (setMicDevice) {
+  setMicDevice.addEventListener('change', () => saveSettingsPatch({ mic_device_id: setMicDevice.value }));
+}
+if (setVoiceAutostop) {
+  setVoiceAutostop.addEventListener('change', () => saveSettingsPatch({ voice_auto_stop: setVoiceAutostop.checked }));
+}
 setFollowup.addEventListener('change', () => saveSettingsPatch({ tts_followup: setFollowup.checked }));
 setWakeword.addEventListener('change', () => saveSettingsPatch({ wake_word_enabled: setWakeword.checked }));
 setRoaming.addEventListener('change', () => saveSettingsPatch({ roaming_enabled: setRoaming.checked }));
@@ -2831,11 +4757,40 @@ if (setWeatherCity) {
   });
 }
 
+function loadActiveThemeSection(secId) {
+  const activeSec = secId || document.querySelector('.theme-subtab.active')?.dataset.themeSec || 'theme-sec-skins';
+  if (activeSec === 'theme-sec-skins') loadDesktopSkinsPanel();
+  if (activeSec === 'theme-sec-taskbar') loadTaskbarPanel();
+  if (activeSec === 'theme-sec-wallpaper') loadWallpaperPanel();
+}
+
 document.querySelectorAll('[data-sys-sub]').forEach((btn) => {
   btn.addEventListener('click', () => {
     const target = btn.dataset.sysSub;
-    document.querySelectorAll('[data-sys-sub]').forEach((b) => b.classList.toggle('active', b === btn));
-    document.querySelectorAll('.sys-subview').forEach((v) => v.classList.toggle('active', v.id === target));
+    const panel = btn.closest('.tab-panel');
+    if (!panel) return;
+    panel.querySelectorAll('[data-sys-sub]').forEach((b) => b.classList.toggle('active', b === btn));
+    panel.querySelectorAll('.sys-subview').forEach((v) => v.classList.toggle('active', v.id === target));
+    if (target === 'sys-sub-theme') loadActiveThemeSection();
+  });
+});
+
+document.querySelectorAll('[data-theme-sec]').forEach((btn) => {
+  btn.addEventListener('click', () => {
+    const target = btn.dataset.themeSec;
+    document.querySelectorAll('[data-theme-sec]').forEach((b) => b.classList.toggle('active', b === btn));
+    document.querySelectorAll('.theme-pane').forEach((p) => p.classList.toggle('active', p.id === target));
+    loadActiveThemeSection(target);
+  });
+});
+
+document.querySelectorAll('[data-subtab]').forEach((btn) => {
+  btn.addEventListener('click', () => {
+    const target = btn.dataset.subtab;
+    const panel = btn.closest('.tab-panel');
+    if (!panel) return;
+    panel.querySelectorAll('[data-subtab]').forEach((b) => b.classList.toggle('active', b === btn));
+    panel.querySelectorAll('.sys-subview').forEach((v) => v.classList.toggle('active', v.id === target));
   });
 });
 
@@ -2892,11 +4847,31 @@ function updateOmniSelection() {
 function openOmniPalette() {
   settingsDrawer.classList.add('hidden');
   omniPalette.classList.remove('hidden');
+  syncDrawerScrim();
   omniSelectedIdx = 0;
   setTimeout(() => {
     omniInput.focus();
     runOmniSearch(omniInput.value);
   }, 40);
+}
+
+function appendHighlightedMatch(el, text, q) {
+  const str = String(text || '');
+  const needle = String(q || '').trim();
+  if (!needle || needle.startsWith('/') || needle.startsWith(':')) {
+    el.textContent = str;
+    return;
+  }
+  const idx = str.toLowerCase().indexOf(needle.toLowerCase());
+  if (idx < 0) {
+    el.textContent = str;
+    return;
+  }
+  el.appendChild(document.createTextNode(str.slice(0, idx)));
+  const mark = document.createElement('mark');
+  mark.textContent = str.slice(idx, idx + needle.length);
+  el.appendChild(mark);
+  el.appendChild(document.createTextNode(str.slice(idx + needle.length)));
 }
 
 async function runOmniSearch(query) {
@@ -2912,14 +4887,19 @@ async function runOmniSearch(query) {
       renderEmptyState(omniResults, 'Tidak ada hasil cocok.');
       return;
     }
+    const kindMap = { calc: 'CALC', currency: 'FX', file: 'FILE', command: 'CMD', emoji: 'EMOJI' };
     items.forEach((item, idx) => {
       const row = document.createElement('div');
       row.className = `row-card omni-row ${idx === 0 ? 'selected' : ''}`;
+      const badge = document.createElement('span');
+      badge.className = 'omni-badge';
+      badge.textContent = kindMap[item.kind] || String(item.kind || 'ITEM').toUpperCase().slice(0, 5);
+
       const main = document.createElement('div');
       main.className = 'row-main';
       const t = document.createElement('div');
       t.className = 'row-title';
-      t.textContent = item.title;
+      appendHighlightedMatch(t, item.title, query);
       const s = document.createElement('div');
       s.className = 'row-sub';
       s.textContent = item.subtitle || item.kind;
@@ -2931,7 +4911,7 @@ async function runOmniSearch(query) {
       copyBtn.onclick = () => {
         copyTextFeedback(item.copy_text || item.title, `${item.title} disalin.`);
       };
-      row.append(main, copyBtn);
+      row.append(badge, main, copyBtn);
       row.onclick = () => {
         omniSelectedIdx = idx;
         updateOmniSelection();
@@ -2961,16 +4941,22 @@ omniInput.addEventListener('keydown', (e) => {
     const sel = omniItems[omniSelectedIdx];
     if (sel) copyTextFeedback(sel.copy_text || sel.title, `${sel.title} disalin.`);
   } else if (e.key === 'Escape') {
-    omniPalette.classList.add('hidden');
+    closeAllDrawers();
   }
 });
 
 btnOmni.addEventListener('click', (e) => {
   e.stopPropagation();
   if (omniPalette.classList.contains('hidden')) openOmniPalette();
-  else omniPalette.classList.add('hidden');
+  else {
+    omniPalette.classList.add('hidden');
+    syncDrawerScrim();
+  }
 });
-btnCloseOmni.addEventListener('click', () => omniPalette.classList.add('hidden'));
+btnCloseOmni.addEventListener('click', () => {
+  omniPalette.classList.add('hidden');
+  syncDrawerScrim();
+});
 omniInput.addEventListener('input', () => {
   if (omniDebounceTimer) clearTimeout(omniDebounceTimer);
   omniDebounceTimer = setTimeout(() => runOmniSearch(omniInput.value), 120);
@@ -2980,6 +4966,14 @@ window.addEventListener('keydown', (e) => {
     e.preventDefault();
     if (mode !== 'open') enterOpen();
     openOmniPalette();
+  } else if (e.ctrlKey && !e.altKey && !e.shiftKey && /^[1-7]$/.test(e.key)) {
+    const tabs = ['tab-music', 'tab-sys', 'tab-apps', 'tab-clip', 'tab-shelf', 'tab-tasks', 'tab-ai'];
+    const target = tabs[Number(e.key) - 1];
+    if (target) {
+      e.preventDefault();
+      if (mode !== 'open') enterOpen(target);
+      else activateTab(target);
+    }
   }
 });
 
@@ -3158,42 +5152,89 @@ function renderFocusStats(stats) {
   if (sig === lastFocusSig) return;
   lastFocusSig = sig;
   if (!stats) return;
-  focusScoreBadge.textContent = `Skor: ${stats.focus_score ?? 100} • ${stats.total_minutes ?? 0}m`;
+  const score = Math.max(0, Math.min(100, Number(stats.focus_score ?? 100)));
+  focusScoreBadge.textContent = `Skor: ${score} • ${stats.total_minutes ?? 0}m`;
   focusScoreBadge.classList.toggle('active', Boolean(stats.break_due));
 
+  if (focusGaugeCircle && focusGaugeNum) {
+    const circ = 106.8;
+    focusGaugeCircle.setAttribute('stroke-dashoffset', (circ * (1 - score / 100)).toFixed(1));
+    focusGaugeCircle.style.stroke = score >= 75 ? 'var(--emerald)' : score >= 50 ? 'var(--amber)' : 'var(--coral)';
+    focusGaugeNum.textContent = String(Math.round(score));
+  }
+
+  const topApps = stats.top_apps || [];
+  if (focusStackedBar) {
+    focusStackedBar.replaceChildren();
+    const totalMin = Math.max(1, topApps.reduce((acc, a) => acc + (Number(a.minutes) || 0), 0));
+    const segColors = ['#38bdf8', '#10b981', '#818cf8', '#f59e0b', '#fb7185'];
+    topApps.slice(0, 5).forEach((app, idx) => {
+      const seg = document.createElement('div');
+      seg.className = 'focus-seg';
+      const pct = Math.max(4, ((Number(app.minutes) || 0) / totalMin) * 100);
+      seg.style.width = `${pct.toFixed(1)}%`;
+      seg.style.background = segColors[idx % segColors.length];
+      seg.dataset.tip = `${app.app}: ${app.minutes} mnt`;
+      focusStackedBar.appendChild(seg);
+    });
+  }
+
   focusAppsList.replaceChildren();
-  for (const app of stats.top_apps || []) {
+  for (const app of topApps) {
     const row = document.createElement('div');
     row.className = 'culprit-row';
+    const av = makeAppAvatar(app.app);
+    av.style.width = '18px';
+    av.style.height = '18px';
+    av.style.fontSize = '9px';
     const n = document.createElement('span');
     n.style.flex = '1';
     n.textContent = `${app.app} (${app.category})`;
     const m = document.createElement('span');
     m.className = 'time-label';
     m.textContent = `${app.minutes} mnt`;
-    row.append(n, m);
+    row.append(av, n, m);
     focusAppsList.appendChild(row);
   }
 
   countdownsList.replaceChildren();
   for (const cd of stats.countdowns || []) {
-    const row = document.createElement('div');
-    row.className = 'culprit-row';
+    const card = document.createElement('div');
+    card.className = 'cd-card';
+    const top = document.createElement('div');
+    top.className = 'cd-top';
     const rem = Number(cd.remaining_sec || 0);
     const hrs = Math.max(0, Math.floor(rem / 3600));
     const days = Math.floor(hrs / 24);
+    const isUrgent = rem > 0 && rem < 86400;
+
     const lbl = document.createElement('span');
-    lbl.style.flex = '1';
-    lbl.textContent = `${cd.title} • ${rem <= 0 ? 'Tiba!' : days > 0 ? `${days}h ${hrs % 24}j` : `${hrs}j ${Math.floor((rem % 3600) / 60)}m`}`;
+    lbl.className = 'row-title';
+    lbl.textContent = cd.title;
+
+    const badge = document.createElement('span');
+    badge.className = `cd-badge ${isUrgent || rem <= 0 ? 'urgent' : ''}`;
+    badge.textContent = rem <= 0 ? 'Tiba!' : days > 0 ? `${days}h ${hrs % 24}j` : `${hrs}j ${Math.floor((rem % 3600) / 60)}m`;
+
     const del = document.createElement('button');
-    del.className = 'mini-btn';
-    del.textContent = '×';
+    del.className = 'mini-btn icon-act-btn';
+    del.appendChild(makeTrashSvg());
     del.onclick = async () => {
       await fetch(`${API_BASE}/api/focus/countdowns/${encodeURIComponent(cd.id)}`, { method: 'DELETE' });
       lastFocusSig = '';
     };
-    row.append(lbl, del);
-    countdownsList.appendChild(row);
+    top.append(lbl, badge, del);
+
+    const bar = document.createElement('div');
+    bar.className = 'cd-bar';
+    const fill = document.createElement('div');
+    fill.className = `cd-bar-fill ${isUrgent || rem <= 0 ? 'urgent' : ''}`;
+    const urgencyPct = rem <= 0 ? 100 : Math.max(8, Math.min(100, (1 - Math.min(rem, 7 * 86400) / (7 * 86400)) * 100));
+    fill.style.width = `${urgencyPct.toFixed(0)}%`;
+    bar.appendChild(fill);
+
+    card.append(top, bar);
+    countdownsList.appendChild(card);
   }
 }
 
@@ -3226,9 +5267,14 @@ function renderContextHud(hud) {
   const sig = JSON.stringify(hud || {});
   if (sig === lastHudSig) return;
   lastHudSig = sig;
+  contextHudBar.classList.remove('mode-coding', 'mode-gaming', 'mode-meeting', 'mode-creative');
   if (!hud || hud.mode === 'default') {
     contextHudBar.classList.add('hidden');
     return;
+  }
+  const m = String(hud.mode || '').toLowerCase();
+  if (['coding', 'gaming', 'meeting', 'creative'].includes(m)) {
+    contextHudBar.classList.add(`mode-${m}`);
   }
   contextHudBadge.textContent = hud.badge || hud.mode;
   contextHudDetail.textContent = hud.detail || '';
@@ -3238,14 +5284,29 @@ function renderContextHud(hud) {
     btn.className = 'mini-btn active';
     btn.textContent = act.label;
     btn.onclick = async () => {
-      const r = await fetch(`${API_BASE}/api/context-hud/action`, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ action: act.id }),
-      });
-      const out = await r.json();
-      setCaptionOverride(out.ok ? `${act.label} dijalankan.` : (out.error || 'Aksi gagal.'));
-      lastHudSig = '';
+      try {
+        const r = await fetch(`${API_BASE}/api/context-hud/action`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ action: act.id }),
+        });
+        const out = await r.json();
+        if (out.ok && act.id === 'git_refresh') {
+          const g = out.git || {};
+          const count = Number(g.dirty_count || 0);
+          setCaptionOverride(
+            g.branch
+              ? `Git ${g.branch}: ${count} diubah. Disembunyikan sampai ada perubahan.`
+              : 'Git dicek. Disembunyikan sampai ada perubahan.'
+          );
+          renderContextHud({ mode: 'default' });
+          return;
+        }
+        setCaptionOverride(out.ok ? `${act.label} dijalankan.` : (out.error || 'Aksi gagal.'));
+        lastHudSig = '';
+      } catch (err) {
+        setCaptionOverride('Gagal menjalankan aksi HUD.');
+      }
     };
     contextHudActions.appendChild(btn);
   }
@@ -3333,6 +5394,11 @@ function renderPlugins(items) {
   const sig = JSON.stringify(items || []);
   if (sig === lastPluginSig) return;
   lastPluginSig = sig;
+  if (cntPlugins) {
+    const enabledCnt = (items || []).filter((p) => p.enabled).length;
+    cntPlugins.textContent = String(enabledCnt);
+    cntPlugins.classList.toggle('hidden', enabledCnt === 0);
+  }
   pluginsList.replaceChildren();
   for (const plg of items || []) {
     const row = document.createElement('div');
@@ -3392,4 +5458,137 @@ btnReloadPlugins.addEventListener('click', async () => {
   setCaptionOverride('Plugin dimuat ulang dari plugins/.');
 });
 
+if (window.attachSparklineHover) {
+  window.attachSparklineHover(sparkCpu, (v) => `${Math.round(v)}%`);
+  window.attachSparklineHover(sparkNet, (v) => `${v >= 1024 ? (v / 1024).toFixed(1) + 'M' : Math.round(v) + 'K'}`);
+}
+
+// Music 3D Cover Tilt & Idle Quick Launch
+if (coverBox) {
+  coverBox.addEventListener('pointermove', (e) => {
+    const r = coverBox.getBoundingClientRect();
+    const rx = (((e.clientY - r.top) / r.height) - 0.5) * -12;
+    const ry = (((e.clientX - r.left) / r.width) - 0.5) * 12;
+    coverBox.style.transform = `rotateX(${rx.toFixed(1)}deg) rotateY(${ry.toFixed(1)}deg) scale(1.03)`;
+  });
+  coverBox.addEventListener('pointerleave', () => {
+    coverBox.style.transform = '';
+  });
+}
+
+if (musicIdleLaunch) {
+  musicIdleLaunch.querySelectorAll('[data-launch-url]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      ipcRenderer.send('open-external', btn.dataset.launchUrl);
+    });
+  });
+}
+
+// Gesture Guide & Appearance Settings
+if (btnGestureGuide && gestureGuidePanel) {
+  btnGestureGuide.addEventListener('click', () => {
+    const isHidden = gestureGuidePanel.classList.toggle('hidden');
+    btnGestureGuide.classList.toggle('active', !isHidden);
+  });
+}
+
+if (setTheme) {
+  setTheme.addEventListener('change', () => {
+    document.body.dataset.theme = setTheme.value;
+    saveSettingsPatch({ ui_theme: setTheme.value });
+  });
+}
+if (setScale) {
+  setScale.addEventListener('change', () => {
+    document.body.dataset.scale = setScale.value;
+    saveSettingsPatch({ ui_scale: setScale.value });
+    requestAnimationFrame(updateSegIndicator);
+  });
+}
+if (setAccent) {
+  setAccent.addEventListener('change', () => {
+    saveSettingsPatch({ default_accent: setAccent.value });
+    applyThemeAndAccentSettings({ ...(lastState?.settings || {}), default_accent: setAccent.value });
+  });
+}
+if (setOpacity) {
+  setOpacity.addEventListener('input', () => {
+    const pct = Number(setOpacity.value) || 91;
+    if (setOpacityVal) setOpacityVal.textContent = `${pct}%`;
+    document.body.style.setProperty('--bg-alpha', (pct / 100).toFixed(2));
+    syncRangeFill(setOpacity);
+  });
+  setOpacity.addEventListener('change', () => {
+    const pct = Number(setOpacity.value) || 91;
+    saveSettingsPatch({ ui_opacity: Number((pct / 100).toFixed(2)) });
+  });
+}
+if (setUiSounds) {
+  setUiSounds.addEventListener('change', () => {
+    saveSettingsPatch({ ui_sounds: setUiSounds.checked });
+  });
+}
+
+// Global Filled Track Gradient on All Range Inputs
+document.addEventListener('input', (e) => {
+  if (e.target && e.target.type === 'range') syncRangeFill(e.target);
+});
+document.querySelectorAll('input[type="range"]').forEach(syncRangeFill);
+
+// Delegated Fast Glass Tooltip ([data-tip])
+let tipTimer = null;
+let tipTarget = null;
+function hideTooltip() {
+  if (tipTimer) {
+    clearTimeout(tipTimer);
+    tipTimer = null;
+  }
+  tipTarget = null;
+  if (uiTooltip) uiTooltip.classList.add('hidden');
+}
+
+document.addEventListener('pointerover', (e) => {
+  if (!uiTooltip) return;
+  const el = e.target && e.target.closest ? e.target.closest('[data-tip]') : null;
+  if (!el || el === tipTarget) return;
+  hideTooltip();
+  tipTarget = el;
+  const msg = el.dataset.tip;
+  if (!msg) return;
+  tipTimer = setTimeout(() => {
+    if (tipTarget !== el || !el.isConnected) return;
+    uiTooltip.textContent = msg;
+    uiTooltip.classList.remove('hidden');
+    const r = el.getBoundingClientRect();
+    const tw = uiTooltip.offsetWidth || 120;
+    const th = uiTooltip.offsetHeight || 24;
+    const left = Math.max(8, Math.min(window.innerWidth - tw - 8, r.left + r.width * 0.5 - tw * 0.5));
+    const top = r.top > th + 10 ? r.top - th - 6 : r.bottom + 6;
+    uiTooltip.style.left = `${Math.round(left)}px`;
+    uiTooltip.style.top = `${Math.round(top)}px`;
+  }, 120);
+});
+document.addEventListener('pointerout', (e) => {
+  if (tipTarget && (!e.relatedTarget || !tipTarget.contains(e.relatedTarget))) {
+    hideTooltip();
+  }
+});
+document.addEventListener('pointerdown', hideTooltip, true);
+
+// Fluent Pointer Reveal Spotlight & Dynamic Scroll Top Fade
+document.addEventListener('pointermove', (e) => {
+  const card = e.target && e.target.closest ? e.target.closest('.row-card, .bento-card, .sys-subcard') : null;
+  if (!card) return;
+  const r = card.getBoundingClientRect();
+  card.style.setProperty('--mx', `${Math.round(e.clientX - r.left)}px`);
+  card.style.setProperty('--my', `${Math.round(e.clientY - r.top)}px`);
+});
+
+document.querySelectorAll('.tab-panel').forEach((panel) => {
+  panel.addEventListener('scroll', () => {
+    panel.classList.toggle('scrolled-top', panel.scrollTop > 6);
+  });
+});
+
+refreshMicDevices();
 connectWS();

@@ -73,19 +73,21 @@ class ContextualHudService:
             Path("D:/Project-Maker"),
         ]
         self._lock = threading.Lock()
-        self._git_cache: tuple[float, dict[str, Any]] | None = None
+        self._git_cache: tuple[float, dict[str, Any], str] | None = None
+        self._git_ack_sig: str | None = None
         self._render_hot_since: float | None = None
         self._render_active = False
         self._render_cool_since: float | None = None
         self._render_app = ""
 
-    def _read_git_status(self, force: bool = False) -> dict[str, Any]:
+    def _get_git_status_and_sig(self, force: bool = False) -> tuple[dict[str, Any], str]:
         now = time.monotonic()
         with self._lock:
-            if not force and self._git_cache is not None and (now - self._git_cache[0]) < 5.0:
-                return dict(self._git_cache[1])
+            if not force and self._git_cache is not None and (now - self._git_cache[0]) < 12.0:
+                return dict(self._git_cache[1]), self._git_cache[2]
 
         git_info: dict[str, Any] = {"repo": "", "branch": "", "dirty_count": 0}
+        git_sig = ""
         for root in self.workspace_roots:
             if not (root / ".git").exists():
                 continue
@@ -102,19 +104,39 @@ class ContextualHudService:
                     lines = [ln for ln in proc.stdout.splitlines() if ln.strip()]
                     branch = "main"
                     dirty = 0
+                    sig_parts: list[str] = []
                     for ln in lines:
                         if ln.startswith("##"):
                             branch = ln[2:].strip().split("...")[0].strip()
+                            sig_parts.append(ln.strip())
                         else:
                             dirty += 1
+                            sig_entry = ln
+                            if dirty <= 50:
+                                rel_raw = ln[3:].strip() if len(ln) > 3 else ""
+                                if " -> " in rel_raw:
+                                    rel_raw = rel_raw.split(" -> ", 1)[-1].strip()
+                                rel_clean = rel_raw.strip('"')
+                                if rel_clean:
+                                    try:
+                                        st = (root / rel_clean).stat()
+                                        sig_entry = f"{ln}|{st.st_mtime_ns}:{st.st_size}"
+                                    except OSError:
+                                        sig_entry = f"{ln}|missing"
+                            sig_parts.append(sig_entry)
                     git_info = {"repo": root.name, "branch": branch, "dirty_count": dirty}
+                    git_sig = "\n".join(sig_parts)
                     break
             except Exception:
                 continue
 
         with self._lock:
-            self._git_cache = (now, git_info)
-        return dict(git_info)
+            self._git_cache = (now, git_info, git_sig)
+        return dict(git_info), git_sig
+
+    def _read_git_status(self, force: bool = False) -> dict[str, Any]:
+        info, _ = self._get_git_status_and_sig(force=force)
+        return info
 
     def _update_render_watcher(
         self,
@@ -199,15 +221,27 @@ class ContextualHudService:
                 {"id": "mute_discord", "label": "Mute Discord"},
             ]
         elif is_coding:
-            mode = "coding"
-            git_info = self._read_git_status()
-            if git_info.get("branch"):
-                badge = f"Git: {git_info['branch']} ({git_info['dirty_count']} diubah)"
-                detail = f"Repo: {git_info['repo']}"
+            git_info, git_sig = self._get_git_status_and_sig()
+            with self._lock:
+                ack_sig = self._git_ack_sig
+                if ack_sig is not None and git_sig != ack_sig:
+                    self._git_ack_sig = None
+                    ack_sig = None
+
+            if ack_sig is not None:
+                mode = "default"
+                badge = ""
+                detail = ""
+                actions = []
             else:
-                badge = f"Coding ({active_app or 'IDE'})"
-                detail = active_title[:60]
-            actions = [{"id": "git_refresh", "label": "Cek Git"}]
+                mode = "coding"
+                if git_info.get("branch"):
+                    badge = f"Git: {git_info['branch']} ({git_info['dirty_count']} diubah)"
+                    detail = f"Repo: {git_info['repo']}"
+                else:
+                    badge = f"Coding ({active_app or 'IDE'})"
+                    detail = active_title[:60]
+                actions = [{"id": "git_refresh", "label": "Cek Git"}]
         else:
             mode = "default"
             badge = ""
@@ -231,8 +265,10 @@ class ContextualHudService:
     def run_action(self, action: str, system_mon: Any = None, hardware_svc: Any = None) -> dict[str, Any]:
         act = (action or "").strip().lower()
         if act == "git_refresh":
-            info = self._read_git_status(force=True)
-            return {"ok": True, "git": info}
+            info, sig = self._get_git_status_and_sig(force=True)
+            with self._lock:
+                self._git_ack_sig = sig
+            return {"ok": True, "git": info, "dismissed": True}
         if act == "perf_mode" and hardware_svc is not None:
             return hardware_svc.set_power_plan("performance")
         if act == "mute_discord" and system_mon is not None:
@@ -350,6 +386,14 @@ class AutomationEngineService:
                 self._save()
                 return True
         return False
+
+    def has_enabled_trigger(self, trigger_type: str) -> bool:
+        ttype = (trigger_type or "").strip().lower()
+        with self._lock:
+            return any(
+                r.get("enabled") and str(r.get("trigger_type") or "").strip().lower() == ttype
+                for r in self._rules
+            )
 
     def get_active_wifi_ssid(self) -> str:
         now = time.monotonic()

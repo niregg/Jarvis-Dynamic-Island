@@ -56,3 +56,11 @@ Arsitektur pengembangan bertahap untuk membawa **Cyber Island** menjadi Dynamic 
 - [x] **Contextual App-Aware HUD**: Mode Meeting (mute mic global, transkrip & notulen), Mode Gaming (suhu RTX 3050, VRAM, mute Discord), Mode Coding (branch Git & Build/Test watcher), dan Mode Creative Studio (progres render Blender/DaVinci/Unity + GPU Render Watcher `> 80% -> < 5%`).
 - [x] **Custom Workflow Macros & Event-Driven Automation ("If This Then Island")**: Aturan otomatis berdasarkan Wi-Fi, aplikasi diluncurkan, dan level baterai.
 - [x] **Modular Plugin / Widget SDK**: Arsitektur `plugins/` berbasis manifest JSON sehingga widget tambahan bisa dipasang/dimatikan tanpa mengubah kode inti.
+
+---
+
+## Fase 7: Planned Proactive & Media Flagship Upgrades
+- [ ] **Meeting & Call Autopilot**: Deteksi otomatis Zoom/Meet/Teams/Discord, toggle mute/unmute mikrofon & indikator kamera real-time, serta ringkasan meeting 1-klik berbasis Whisper.
+- [ ] **Smart Download & Screenshot Catcher**: Auto-peek otomatis saat `Win+Shift+S` atau unduhan baru selesai di folder `Downloads` dengan aksi cepat OCR teks, Compress gambar, Kirim ke HP via LAN Bridge, dan Tanya Jarvis.
+- [ ] **Medium Pill Hover Mini-Player**: Tier pill menengah interaktif saat kursor diarahkan ke handle bar, menampilkan cover art mini, visualizer audio, serta kontrol Prev/Play/Next tanpa membuka panel penuh.
+- [ ] **Audio Device Quick-Switch + Indikator Baterai Bluetooth**: Pemilih output audio cepat (Speaker ↔ TWS/Headset) di header notch lengkap dengan status baterai perangkat Bluetooth yang terhubung.

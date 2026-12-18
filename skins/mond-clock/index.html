@@ -1,0 +1,202 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Mond Clock Skin</title>
+  <style>
+    @font-face {
+      font-family: 'Aquatico';
+      src: url('../../frontend/src/fonts/Aquatico.otf') format('opentype');
+    }
+    @font-face {
+      font-family: 'Anurati';
+      src: url('../../frontend/src/fonts/Anurati.otf') format('opentype');
+    }
+    @font-face {
+      font-family: 'Quicksand';
+      src: url('../../frontend/src/fonts/Quicksand.otf') format('opentype');
+    }
+    * { box-sizing: border-box; user-select: none; }
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background: transparent;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: grab;
+    }
+    body:active { cursor: grabbing; }
+    .clock-root {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      transform-origin: center center;
+      text-align: center;
+      padding: 8px 18px;
+    }
+    .day {
+      font-family: 'Aquatico', 'Quicksand', 'Segoe UI', sans-serif;
+      font-size: 34px;
+      letter-spacing: 10px;
+      text-indent: 10px;
+      line-height: 1.12;
+      text-transform: uppercase;
+      color: var(--text-color, #ffffff);
+      text-shadow: 0 3px 16px rgba(0, 0, 0, 0.72), 0 0 22px rgba(255, 255, 255, 0.14);
+      transition: font-family 0.15s ease;
+    }
+    .day.font-quicksand {
+      font-family: 'Quicksand', 'Segoe UI', sans-serif;
+      font-weight: 700;
+      letter-spacing: 11px;
+      text-indent: 11px;
+    }
+    .day.font-anurati {
+      font-family: 'Anurati', 'Segoe UI', sans-serif;
+      font-size: 38px;
+      letter-spacing: 12px;
+      text-indent: 12px;
+    }
+    .date {
+      font-family: 'Quicksand', 'Segoe UI', sans-serif;
+      font-size: 12.5px;
+      font-weight: 600;
+      letter-spacing: 3px;
+      text-indent: 3px;
+      text-transform: uppercase;
+      color: var(--text-color, #ffffff);
+      opacity: 0.88;
+      margin-top: 8px;
+      text-shadow: 0 2px 10px rgba(0, 0, 0, 0.75);
+    }
+    .accent-rule {
+      width: 116px;
+      height: 1px;
+      margin: 8px 0 7px;
+      background: linear-gradient(90deg, transparent, var(--text-color, #ffffff), transparent);
+      opacity: 0.85;
+    }
+    .time-pill {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      padding: 3px 14px;
+      border-radius: 999px;
+      background: rgba(10, 14, 23, 0.42);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      backdrop-filter: blur(8px);
+      box-shadow: 0 4px 14px rgba(0, 0, 0, 0.35);
+    }
+    .time {
+      font-family: 'Quicksand', 'Segoe UI', sans-serif;
+      font-size: 17px;
+      font-weight: 700;
+      letter-spacing: 2.2px;
+      text-indent: 2.2px;
+      font-variant-numeric: tabular-nums;
+      color: var(--text-color, #ffffff);
+      text-shadow: 0 0 14px rgba(255, 255, 255, 0.24);
+    }
+  </style>
+</head>
+<body>
+  <div class="clock-root" id="clock-root">
+    <div class="day" id="day-el">THURSDAY</div>
+    <div class="date" id="date-el">17 DECEMBER, 2026</div>
+    <div class="accent-rule"></div>
+    <div class="time-pill">
+      <div class="time" id="time-el">00:00</div>
+    </div>
+  </div>
+
+  <script>
+    const { ipcRenderer } = require('electron');
+    const SKIN_ID = 'mond-clock';
+    const DAYS = ['SUNDAY', 'MONDAY', 'TUESDAY', 'WEDNESDAY', 'THURSDAY', 'FRIDAY', 'SATURDAY'];
+    const MONTHS = ['JANUARY', 'FEBRUARY', 'MARCH', 'APRIL', 'MAY', 'JUNE', 'JULY', 'AUGUST', 'SEPTEMBER', 'OCTOBER', 'NOVEMBER', 'DECEMBER'];
+
+    let cfg = {
+      scale: 1.0,
+      opacity: 1.0,
+      text_color: '#ffffff',
+      accent_color: '#38bdf8',
+      clock_format: '24h',
+      clock_font: 'aquatico',
+      show_seconds: false,
+    };
+    const root = document.getElementById('clock-root');
+    const dayEl = document.getElementById('day-el');
+    const dateEl = document.getElementById('date-el');
+    const timeEl = document.getElementById('time-el');
+
+    function applyConfig(next) {
+      cfg = { ...cfg, ...(next || {}) };
+      document.documentElement.style.setProperty('--text-color', cfg.text_color || '#ffffff');
+      document.documentElement.style.setProperty('--accent-color', cfg.accent_color || cfg.text_color || '#38bdf8');
+      root.style.transform = `scale(${Number(cfg.scale) || 1.0})`;
+      root.style.opacity = String(Number(cfg.opacity) || 1.0);
+
+      dayEl.classList.remove('font-quicksand', 'font-anurati');
+      if (cfg.clock_font === 'quicksand') dayEl.classList.add('font-quicksand');
+      else if (cfg.clock_font === 'anurati') dayEl.classList.add('font-anurati');
+
+      renderClock();
+    }
+
+    function renderClock() {
+      const now = new Date();
+      dayEl.textContent = DAYS[now.getDay()];
+      dateEl.textContent = `${String(now.getDate()).padStart(2, '0')}  ${MONTHS[now.getMonth()]},  ${now.getFullYear()}`;
+      let h = now.getHours();
+      const m = String(now.getMinutes()).padStart(2, '0');
+      const s = String(now.getSeconds()).padStart(2, '0');
+      const secPart = cfg.show_seconds ? `:${s}` : '';
+      if (cfg.clock_format === '12h') {
+        const ampm = h >= 12 ? 'PM' : 'AM';
+        h = h % 12 || 12;
+        timeEl.textContent = `${h}:${m}${secPart} ${ampm}`;
+      } else {
+        timeEl.textContent = `${String(h).padStart(2, '0')}:${m}${secPart}`;
+      }
+    }
+
+    ipcRenderer.on('skin-config', (_e, nextCfg) => applyConfig(nextCfg));
+
+    let dragging = false;
+
+    function endDrag(e) {
+      if (!dragging) return;
+      dragging = false;
+      if (e && e.pointerId !== undefined) {
+        try { document.body.releasePointerCapture(e.pointerId); } catch {}
+      }
+      ipcRenderer.send('skin-drag-end', SKIN_ID);
+    }
+
+    document.body.addEventListener('pointerdown', (e) => {
+      if (e.button !== 0) return;
+      dragging = true;
+      try { document.body.setPointerCapture(e.pointerId); } catch {}
+      ipcRenderer.send('skin-drag-start', SKIN_ID);
+    });
+    document.body.addEventListener('pointerup', endDrag);
+    document.body.addEventListener('pointercancel', endDrag);
+    document.body.addEventListener('lostpointercapture', () => {
+      if (dragging) endDrag();
+    });
+    window.addEventListener('contextmenu', (e) => {
+      e.preventDefault();
+      endDrag();
+      ipcRenderer.send('skin-context-menu', SKIN_ID);
+    });
+
+    renderClock();
+    setInterval(renderClock, 1000);
+  </script>
+</body>
+</html>

@@ -15,7 +15,7 @@ DEFAULT_SETTINGS: dict[str, Any] = {
     "language": "id",
     "monitor_index": 0,
     "fullscreen_autohide": True,
-    "ambient_idle_mode": "clock",
+    "ambient_idle_mode": "off",
     "weather_city": "Jakarta",
     "mini_lyric_enabled": True,
     "presentation_mode": False,
@@ -30,15 +30,30 @@ DEFAULT_SETTINGS: dict[str, Any] = {
     "wake_word_enabled": False,
     "roaming_enabled": False,
     "wellbeing_20_20_20": True,
+    "whisper_model": "small",
+    "whisper_language": "id",
+    "mic_device_id": "",
+    "voice_auto_stop": True,
+    "ui_theme": "obsidian",
+    "ui_scale": "normal",
+    "ui_opacity": 0.91,
+    "default_accent": "cyan",
+    "ui_sounds": False,
+    "ai_live_lyrics": False,
 }
 
 _ALLOWED_ENUMS: dict[str, set[str]] = {
     "language": {"id", "en", "jp"},
-    "ambient_idle_mode": {"off", "clock", "weather"},
+    "ambient_idle_mode": {"off", "weather"},
     "media_kind_override": {"auto", "music", "video"},
     "persona": {"casual", "code_reviewer", "academic", "translator", "brainstorm"},
     "audio_profile": {"flat", "vocal", "bass", "night"},
     "tts_engine": {"edge", "pyttsx3"},
+    "whisper_model": {"base", "small", "medium", "large-v3-turbo"},
+    "whisper_language": {"auto", "id", "en", "ja"},
+    "ui_theme": {"obsidian", "oled", "slate", "light"},
+    "ui_scale": {"compact", "normal", "large"},
+    "default_accent": {"cyan", "indigo", "emerald", "rose", "amber"},
 }
 
 
@@ -85,6 +100,8 @@ class SettingsService:
                 num = float(val)
                 if key == "lyric_offset_sec":
                     return round(max(-5.0, min(5.0, num)), 2)
+                if key == "ui_opacity":
+                    return round(max(0.70, min(0.98, num)), 2)
                 return num
             except (TypeError, ValueError):
                 return default_val

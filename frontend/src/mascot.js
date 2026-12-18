@@ -374,14 +374,15 @@ class VectorCyberPet {
 
     this._spawnAmbient(eff, now);
 
-    this.particles = this.particles
-      .map((p) => ({
-        ...p,
-        x: p.x + p.vx * dt,
-        y: p.y + p.vy * dt,
-        alpha: p.alpha - dt * 0.78,
-      }))
-      .filter((p) => p.alpha > 0);
+    for (let i = this.particles.length - 1; i >= 0; i -= 1) {
+      const p = this.particles[i];
+      p.x += p.vx * dt;
+      p.y += p.vy * dt;
+      p.alpha -= dt * 0.78;
+      if (p.alpha <= 0) {
+        this.particles.splice(i, 1);
+      }
+    }
 
     this._draw(now, eff);
     this._rafId = requestAnimationFrame(this._loop);
