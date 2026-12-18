@@ -211,10 +211,20 @@ public:
             this);
         if (!m_hwnd) return false;
 
+        WNDCLASSW vwc{};
+        vwc.lpfnWndProc = [](HWND h, UINT m, WPARAM w, LPARAM l) -> LRESULT {
+            if (m == WM_ERASEBKGND) return 1;
+            return DefWindowProcW(h, m, w, l);
+        };
+        vwc.hInstance = hInst;
+        vwc.lpszClassName = L"CyberIslandVideoSlot";
+        vwc.hbrBackground = nullptr;
+        RegisterClassW(&vwc);
+
         for (int i = 0; i < 2; ++i) {
             m_videoHwnd[i] = CreateWindowExW(
                 0,
-                L"Static",
+                vwc.lpszClassName,
                 L"",
                 WS_CHILD | WS_VISIBLE | WS_CLIPSIBLINGS,
                 0, 0, m_w, m_h,
