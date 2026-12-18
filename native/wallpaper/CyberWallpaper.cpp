@@ -154,9 +154,10 @@ public:
 
     IFACEMETHODIMP EventNotify(DWORD event, DWORD_PTR /*param1*/, DWORD /*param2*/) override {
         if (event == MF_MEDIA_ENGINE_EVENT_LOADEDMETADATA ||
-            event == MF_MEDIA_ENGINE_EVENT_CANPLAY ||
-            event == MF_MEDIA_ENGINE_EVENT_ENDED) {
+            event == MF_MEDIA_ENGINE_EVENT_CANPLAY) {
             PostMessageW(m_hwnd, kWmConfigSync, 0, 0);
+        } else if (event == MF_MEDIA_ENGINE_EVENT_TIMEUPDATE) {
+            PostMessageW(m_hwnd, kWmConfigSync + 1, 0, 0);
         }
         return S_OK;
     }
@@ -328,6 +329,10 @@ private:
 
     LRESULT WndProc(HWND hwnd, UINT msg, WPARAM wp, LPARAM lp) {
         switch (msg) {
+            case WM_ERASEBKGND: {
+                if (!m_isImage) return 1;
+                return DefWindowProcW(hwnd, msg, wp, lp);
+            }
             case WM_PAINT: {
                 PAINTSTRUCT ps{};
                 BeginPaint(hwnd, &ps);
@@ -347,6 +352,16 @@ private:
             }
             case kWmConfigSync: {
                 ApplyConfig(ReadConfigFromRegistry());
+                return 0;
+            }
+            case kWmConfigSync + 1: {
+                if (!m_isImage && m_mediaEngine && !m_cfg.paused) {
+                    double dur = m_mediaEngine->GetDuration();
+                    double cur = m_mediaEngine->GetCurrentTime();
+                    if (dur > 0.5 && cur >= dur - 0.08) {
+                        m_mediaEngine->SetCurrentTime(0.0);
+                    }
+                }
                 return 0;
             }
             default:

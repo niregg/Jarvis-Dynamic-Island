@@ -118,6 +118,11 @@
 
     videoEl.addEventListener('loadedmetadata', () => applyVideoPlayback(latestCfg));
     videoEl.addEventListener('canplay', () => applyVideoPlayback(latestCfg));
+    videoEl.addEventListener('timeupdate', () => {
+      if (videoEl.duration > 0.5 && videoEl.currentTime >= videoEl.duration - 0.07) {
+        videoEl.currentTime = 0;
+      }
+    });
     videoEl.addEventListener('error', () => {
       const code = videoEl.error ? videoEl.error.code : 0;
       ipcRenderer.send('wallpaper-error', `Video wallpaper gagal dimuat (kode ${code}).`);
