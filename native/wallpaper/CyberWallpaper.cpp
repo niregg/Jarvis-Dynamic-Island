@@ -157,7 +157,7 @@ public:
             event == MF_MEDIA_ENGINE_EVENT_CANPLAY) {
             PostMessageW(m_hwnd, kWmConfigSync, 0, 0);
         } else if (event == MF_MEDIA_ENGINE_EVENT_TIMEUPDATE) {
-            PostMessageW(m_hwnd, kWmConfigSync + 1, 0, 0);
+            PostMessageW(m_hwnd, kWmConfigSync + 1, static_cast<WPARAM>(m_slot), 0);
         }
         return S_OK;
     }
@@ -165,6 +165,9 @@ public:
 private:
     std::atomic<long> m_refCount{ 1 };
     HWND m_hwnd = nullptr;
+    int m_slot = 0;
+public:
+    MediaEngineNotify(HWND hwnd, int slot) : m_hwnd(hwnd), m_slot(slot) {}
 };
 
 class WallpaperApp {
@@ -208,16 +211,37 @@ public:
             this);
         if (!m_hwnd) return false;
 
+        for (int i = 0; i < 2; ++i) {
+            m_videoHwnd[i] = CreateWindowExW(
+                0,
+                L"Static",
+                L"",
+                WS_CHILD | WS_VISIBLE | WS_CLIPSIBLINGS,
+                0, 0, m_w, m_h,
+                m_hwnd,
+                nullptr,
+                hInst,
+                nullptr);
+        }
+
         InitD3D();
-        InitMediaEngine();
+        InitMediaEngines();
         ApplyConfig(ReadConfigFromRegistry());
         return true;
     }
 
     void Shutdown() {
-        if (m_mediaEngine) {
-            m_mediaEngine->Shutdown();
-            m_mediaEngine.Reset();
+        for (int i = 0; i < 2; ++i) {
+            if (m_mediaEngine[i]) {
+                m_mediaEngine[i]->Shutdown();
+                m_mediaEngine[i].Reset();
+            }
+            m_mediaEngineEx[i].Reset();
+            m_notify[i].Reset();
+            if (m_videoHwnd[i]) {
+                DestroyWindow(m_videoHwnd[i]);
+                m_videoHwnd[i] = nullptr;
+            }
         }
         m_imageBitmap.Reset();
         m_d2dTarget.Reset();
@@ -236,7 +260,9 @@ public:
     void ApplyConfig(const WallpaperConfig& cfg) {
         if (!cfg.enabled || cfg.mediaPath.empty()) {
             ShowWindow(m_hwnd, SW_HIDE);
-            if (m_mediaEngine) m_mediaEngine->Pause();
+            for (int i = 0; i < 2; ++i) {
+                if (m_mediaEngine[i]) m_mediaEngine[i]->Pause();
+            }
             return;
         }
         ShowWindow(m_hwnd, SW_SHOWNA);
@@ -246,7 +272,10 @@ public:
         m_isImage = IsImageFile(cfg.mediaPath);
 
         if (m_isImage) {
-            if (m_mediaEngine) m_mediaEngine->Pause();
+            for (int i = 0; i < 2; ++i) {
+                if (m_mediaEngine[i]) m_mediaEngine[i]->Pause();
+                if (m_videoHwnd[i]) ShowWindow(m_videoHwnd[i], SW_HIDE);
+            }
             if (pathChanged) {
                 m_currentPath = cfg.mediaPath;
                 LoadImageBitmap(cfg.mediaPath);
@@ -256,57 +285,68 @@ public:
         }
 
         m_imageBitmap.Reset();
-        if (pathChanged && m_mediaEngine) {
+        for (int i = 0; i < 2; ++i) {
+            if (m_videoHwnd[i]) ShowWindow(m_videoHwnd[i], SW_SHOWNA);
+        }
+        if (pathChanged) {
             m_currentPath = cfg.mediaPath;
+            m_activeSlot = 0;
+            m_swapping = false;
             BSTR url = SysAllocString(cfg.mediaPath.c_str());
             if (url) {
-                m_mediaEngine->SetSource(url);
+                for (int i = 0; i < 2; ++i) {
+                    if (m_mediaEngine[i]) {
+                        m_mediaEngine[i]->SetSource(url);
+                        m_mediaEngine[i]->SetLoop(TRUE);
+                    }
+                }
                 SysFreeString(url);
             }
-            m_mediaEngine->SetLoop(TRUE);
+            if (m_videoHwnd[0]) SetWindowPos(m_videoHwnd[0], HWND_TOP, 0, 0, 0, 0, SWP_NOMOVE | SWP_NOSIZE | SWP_NOACTIVATE);
         }
 
-        if (m_mediaEngineEx) {
-            RECT rc{};
-            GetClientRect(m_hwnd, &rc);
-            DWORD vw = 0, vh = 0;
-            if (SUCCEEDED(m_mediaEngineEx->GetNativeVideoSize(&vw, &vh)) && vw > 0 && vh > 0 && rc.right > 0 && rc.bottom > 0) {
-                float winRatio = static_cast<float>(rc.right) / static_cast<float>(rc.bottom);
-                float vidRatio = static_cast<float>(vw) / static_cast<float>(vh);
-                MFVideoNormalizedRect src{ 0.0f, 0.0f, 1.0f, 1.0f };
-                if (m_cfg.fit == 0) { // cover
-                    if (vidRatio > winRatio) {
-                        float keep = winRatio / vidRatio;
-                        float margin = 1.0f - keep;
-                        src.left = margin * (m_cfg.posX / 100.0f);
-                        src.right = src.left + keep;
-                    } else if (vidRatio < winRatio) {
-                        float keep = vidRatio / winRatio;
-                        float margin = 1.0f - keep;
-                        src.top = margin * (m_cfg.posY / 100.0f);
-                        src.bottom = src.top + keep;
+        for (int i = 0; i < 2; ++i) {
+            if (m_mediaEngineEx[i]) {
+                RECT rc{};
+                GetClientRect(m_hwnd, &rc);
+                DWORD vw = 0, vh = 0;
+                if (SUCCEEDED(m_mediaEngineEx[i]->GetNativeVideoSize(&vw, &vh)) && vw > 0 && vh > 0 && rc.right > 0 && rc.bottom > 0) {
+                    float winRatio = static_cast<float>(rc.right) / static_cast<float>(rc.bottom);
+                    float vidRatio = static_cast<float>(vw) / static_cast<float>(vh);
+                    MFVideoNormalizedRect src{ 0.0f, 0.0f, 1.0f, 1.0f };
+                    if (m_cfg.fit == 0) {
+                        if (vidRatio > winRatio) {
+                            float keep = winRatio / vidRatio;
+                            float margin = 1.0f - keep;
+                            src.left = margin * (m_cfg.posX / 100.0f);
+                            src.right = src.left + keep;
+                        } else if (vidRatio < winRatio) {
+                            float keep = vidRatio / winRatio;
+                            float margin = 1.0f - keep;
+                            src.top = margin * (m_cfg.posY / 100.0f);
+                            src.bottom = src.top + keep;
+                        }
+                        m_mediaEngineEx[i]->UpdateVideoStream(&src, &rc, nullptr);
+                    } else {
+                        m_mediaEngineEx[i]->UpdateVideoStream(nullptr, &rc, nullptr);
                     }
-                    m_mediaEngineEx->UpdateVideoStream(&src, &rc, nullptr);
                 } else {
-                    m_mediaEngineEx->UpdateVideoStream(nullptr, &rc, nullptr);
+                    m_mediaEngineEx[i]->UpdateVideoStream(nullptr, &rc, nullptr);
                 }
-            } else {
-                m_mediaEngineEx->UpdateVideoStream(nullptr, &rc, nullptr);
             }
-        }
+            if (m_mediaEngine[i]) {
+                m_mediaEngine[i]->SetLoop(TRUE);
+                m_mediaEngine[i]->SetMuted(cfg.muted ? TRUE : FALSE);
+                double vol = std::max(0.0, std::min(1.0, cfg.volume / 100.0));
+                m_mediaEngine[i]->SetVolume(vol);
+                double rate = std::max(0.25, std::min(2.0, cfg.speedX100 / 100.0));
+                m_mediaEngine[i]->SetPlaybackRate(rate);
 
-        if (m_mediaEngine) {
-            m_mediaEngine->SetLoop(TRUE);
-            m_mediaEngine->SetMuted(cfg.muted ? TRUE : FALSE);
-            double vol = std::max(0.0, std::min(1.0, cfg.volume / 100.0));
-            m_mediaEngine->SetVolume(vol);
-            double rate = std::max(0.25, std::min(2.0, cfg.speedX100 / 100.0));
-            m_mediaEngine->SetPlaybackRate(rate);
-
-            if (cfg.paused) {
-                m_mediaEngine->Pause();
-            } else {
-                m_mediaEngine->Play();
+                if (cfg.paused || i != m_activeSlot) {
+                    m_mediaEngine[i]->Pause();
+                } else {
+                    m_mediaEngine[i]->Play();
+                }
             }
         }
     }
@@ -341,9 +381,12 @@ private:
                 return 0;
             }
             case WM_SIZE: {
-                if (m_mediaEngineEx) {
-                    ApplyConfig(m_cfg);
+                for (int i = 0; i < 2; ++i) {
+                    if (m_videoHwnd[i]) {
+                        SetWindowPos(m_videoHwnd[i], nullptr, 0, 0, LOWORD(lp), HIWORD(lp), SWP_NOZORDER | SWP_NOACTIVATE);
+                    }
                 }
+                ApplyConfig(m_cfg);
                 if (m_d2dTarget) {
                     D2D1_SIZE_U sz = D2D1::SizeU(LOWORD(lp), HIWORD(lp));
                     m_d2dTarget->Resize(sz);
@@ -355,11 +398,24 @@ private:
                 return 0;
             }
             case kWmConfigSync + 1: {
-                if (!m_isImage && m_mediaEngine && !m_cfg.paused) {
-                    double dur = m_mediaEngine->GetDuration();
-                    double cur = m_mediaEngine->GetCurrentTime();
-                    if (dur > 0.5 && cur >= dur - 0.08) {
-                        m_mediaEngine->SetCurrentTime(0.0);
+                int slot = static_cast<int>(wp);
+                if (!m_isImage && !m_cfg.paused && slot == m_activeSlot && !m_swapping && m_mediaEngine[slot]) {
+                    double dur = m_mediaEngine[slot]->GetDuration();
+                    double cur = m_mediaEngine[slot]->GetCurrentTime();
+                    if (dur > 0.5 && cur >= dur - 0.14) {
+                        m_swapping = true;
+                        int nextSlot = 1 - m_activeSlot;
+                        if (m_mediaEngine[nextSlot]) {
+                            m_mediaEngine[nextSlot]->SetCurrentTime(0.0);
+                            m_mediaEngine[nextSlot]->Play();
+                        }
+                        if (m_videoHwnd[nextSlot]) {
+                            SetWindowPos(m_videoHwnd[nextSlot], HWND_TOP, 0, 0, 0, 0, SWP_NOMOVE | SWP_NOSIZE | SWP_NOACTIVATE);
+                        }
+                        m_mediaEngine[slot]->Pause();
+                        m_mediaEngine[slot]->SetCurrentTime(0.0);
+                        m_activeSlot = nextSlot;
+                        m_swapping = false;
                     }
                 }
                 return 0;
@@ -386,25 +442,27 @@ private:
         }
     }
 
-    void InitMediaEngine() {
+    void InitMediaEngines() {
         ComPtr<IMFMediaEngineClassFactory> factory;
         if (FAILED(CoCreateInstance(CLSID_MFMediaEngineClassFactory, nullptr, CLSCTX_INPROC_SERVER,
                                     IID_PPV_ARGS(&factory))) || !factory) {
             return;
         }
-        ComPtr<IMFAttributes> attrs;
-        if (FAILED(MFCreateAttributes(&attrs, 4)) || !attrs) return;
+        for (int i = 0; i < 2; ++i) {
+            ComPtr<IMFAttributes> attrs;
+            if (FAILED(MFCreateAttributes(&attrs, 4)) || !attrs) continue;
 
-        m_notify.Attach(new MediaEngineNotify(m_hwnd));
-        attrs->SetUnknown(MF_MEDIA_ENGINE_CALLBACK, m_notify.Get());
-        attrs->SetUINT64(MF_MEDIA_ENGINE_PLAYBACK_HWND, reinterpret_cast<UINT64>(m_hwnd));
-        attrs->SetUINT32(MF_MEDIA_ENGINE_VIDEO_OUTPUT_FORMAT, DXGI_FORMAT_B8G8R8A8_UNORM);
-        if (m_dxgiManager) {
-            attrs->SetUnknown(MF_MEDIA_ENGINE_DXGI_MANAGER, m_dxgiManager.Get());
-        }
+            m_notify[i].Attach(new MediaEngineNotify(m_hwnd, i));
+            attrs->SetUnknown(MF_MEDIA_ENGINE_CALLBACK, m_notify[i].Get());
+            attrs->SetUINT64(MF_MEDIA_ENGINE_PLAYBACK_HWND, reinterpret_cast<UINT64>(m_videoHwnd[i]));
+            attrs->SetUINT32(MF_MEDIA_ENGINE_VIDEO_OUTPUT_FORMAT, DXGI_FORMAT_B8G8R8A8_UNORM);
+            if (m_dxgiManager) {
+                attrs->SetUnknown(MF_MEDIA_ENGINE_DXGI_MANAGER, m_dxgiManager.Get());
+            }
 
-        if (SUCCEEDED(factory->CreateInstance(0, attrs.Get(), &m_mediaEngine)) && m_mediaEngine) {
-            m_mediaEngine.As(&m_mediaEngineEx);
+            if (SUCCEEDED(factory->CreateInstance(0, attrs.Get(), &m_mediaEngine[i])) && m_mediaEngine[i]) {
+                m_mediaEngine[i].As(&m_mediaEngineEx[i]);
+            }
         }
     }
 
@@ -492,9 +550,12 @@ private:
     ComPtr<ID3D11Device> m_d3dDevice;
     ComPtr<ID3D11DeviceContext> m_d3dCtx;
     ComPtr<IMFDXGIDeviceManager> m_dxgiManager;
-    ComPtr<IMFMediaEngine> m_mediaEngine;
-    ComPtr<IMFMediaEngineEx> m_mediaEngineEx;
-    ComPtr<MediaEngineNotify> m_notify;
+    HWND m_videoHwnd[2]{ nullptr, nullptr };
+    ComPtr<IMFMediaEngine> m_mediaEngine[2];
+    ComPtr<IMFMediaEngineEx> m_mediaEngineEx[2];
+    ComPtr<MediaEngineNotify> m_notify[2];
+    int m_activeSlot = 0;
+    bool m_swapping = false;
 
     ComPtr<ID2D1Factory> m_d2dFactory;
     ComPtr<ID2D1HwndRenderTarget> m_d2dTarget;
